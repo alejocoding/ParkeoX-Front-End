@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../services/auth.service';
 import { LicenseService } from '../../../services/license.service';
-import Swal from 'sweetalert2';
+import { AlertService } from '../../../core/services/alert.service';
 
 type Urgencia = 'good' | 'warning' | 'critical';
 
@@ -26,7 +26,8 @@ export class LicensesComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
-    private licenseService: LicenseService
+    private licenseService: LicenseService,
+    private alertas: AlertService
   ) {
     this.nit = this.authService.getcompany() ?? '';
   }
@@ -43,9 +44,9 @@ export class LicensesComponent implements OnInit {
           : null;
         this.cargando = false;
       },
-      error: () => {
+      error: (err) => {
         this.cargando = false;
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cargar la información de la licencia' });
+        this.alertas.error(err, 'No se pudo cargar la información de la licencia');
       }
     });
   }
@@ -128,41 +129,27 @@ export class LicensesComponent implements OnInit {
     return this.urgencia !== 'good';
   }
 
-  solicitarRenovacion(): void {
+  async solicitarRenovacion(): Promise<void> {
     if (!this.license?.idLicense || this.solicitando) return;
 
-    Swal.fire({
-      icon: 'question',
-      title: '¿Solicitar renovación?',
-      text: `Se enviará una solicitud de renovación para la licencia ${this.license.idLicense}.`,
-      showCancelButton: true,
-      confirmButtonText: 'Solicitar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#7c3aed'
-    }).then((result) => {
-      if (!result.isConfirmed) return;
+    const ok = await this.alertas.confirmar({
+      titulo: '¿Solicitar renovación?',
+      texto: `Se enviará una solicitud de renovación para la licencia ${this.license.idLicense}.`,
+      confirmar: 'Solicitar'
+    });
+    if (!ok) return;
 
-      this.solicitando = true;
+    this.solicitando = true;
 
-      this.licenseService.requestRenewal(this.license.idLicense).subscribe({
-        next: () => {
-          this.solicitando = false;
-          Swal.fire({
-            icon: 'success',
-            title: 'Solicitud enviada',
-            text: 'Tu solicitud de renovación fue enviada correctamente.',
-            timer: 2500,
-            showConfirmButton: false
-          });
-        },
-        error: (err) => {
-          this.solicitando = false;
-          const msg = err.status === 403
-            ? 'No tienes permisos para solicitar la renovación de esta licencia.'
-            : 'No se pudo enviar la solicitud. Intenta de nuevo.';
-          Swal.fire({ icon: 'error', title: `Error ${err.status ?? ''}`, text: msg });
-        }
-      });
+    this.licenseService.requestRenewal(this.license.idLicense).subscribe({
+      next: () => {
+        this.solicitando = false;
+        this.alertas.exito('Solicitud enviada', 'Tu solicitud de renovación fue enviada correctamente.');
+      },
+      error: (err) => {
+        this.solicitando = false;
+        this.alertas.error(err, 'No se pudo enviar la solicitud');
+      }
     });
   }
 }

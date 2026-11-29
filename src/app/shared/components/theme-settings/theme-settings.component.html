@@ -1,0 +1,35 @@
+<div class="theme-box">
+
+  <h4>Modo de la plataforma</h4>
+  <div class="modes">
+    <button type="button" *ngFor="let m of modos" class="mode" [class.active]="tema.modo === m.id" (click)="tema.setModo(m.id)" [attr.aria-pressed]="tema.modo === m.id">
+      <i class="fas" [ngClass]="m.icono"></i>
+      <b>{{ m.nombre }}</b>
+      <small>{{ m.descripcion }}</small>
+    </button>
+  </div>
+
+  <h4>Color principal</h4>
+  <div class="swatches">
+    <button type="button" *ngFor="let c of colores" class="swatch" [class.active]="tema.color === c.id" [style.background]="c.hex"
+            [title]="c.nombre" [attr.aria-label]="c.nombre" (click)="tema.setColor(c.id)">
+      <i class="fas fa-check" *ngIf="tema.color === c.id"></i>
+    </button>
+  </div>
+
+  <h4>Vista previa</h4>
+  <div class="preview">
+    <div class="pv-card">
+      <span>Ventas de hoy</span>
+      <b>$1.250.000</b>
+      <div class="pv-bar"><span></span></div>
+    </div>
+    <div class="pv-actions">
+      <button type="button" class="pv-btn">Botón principal</button>
+      <button type="button" class="pv-btn ghost">Secundario</button>
+      <span class="pv-badge">Etiqueta</span>
+    </div>
+  </div>
+
+  <button type="button" class="reset" (click)="tema.restablecer()"><i class="fas fa-rotate-left"></i> Restablecer valores</button>
+</div>

@@ -1,0 +1,54 @@
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Empresas</h1>
+      <p>Clientes de la plataforma · {{ empresas.length }} registradas</p>
+    </div>
+    <button class="btn" (click)="crear()" [disabled]="cargando"><i class="fas fa-plus"></i> Nueva empresa</button>
+  </div>
+
+  <div class="toolbar">
+    <label class="field">Buscar <input type="text" placeholder="Nombre, NIT o correo" [(ngModel)]="busqueda"></label>
+    <label class="field">Estado
+      <select [(ngModel)]="filtroEstado">
+        <option value="">Todos</option>
+        <option value="activa">Activas</option>
+        <option value="inactiva">Inactivas</option>
+      </select>
+    </label>
+  </div>
+
+  <div *ngIf="cargando" class="panel empty"><i class="fas fa-spinner fa-spin"></i> Cargando empresas...</div>
+
+  <div *ngIf="errorCarga" class="panel alert-box">
+    <i class="fas fa-triangle-exclamation"></i>
+    <div><b>No se pudieron cargar las empresas</b><p>{{ errorCarga }}</p></div>
+    <button class="btn ghost" (click)="cargar()">Reintentar</button>
+  </div>
+
+  <div class="panel" *ngIf="!cargando && !errorCarga">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>NIT</th><th>Empresa</th><th>Contacto</th><th>Usuarios</th><th>Estado</th><th class="num">Acciones</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let e of filtradas">
+            <td>{{ e.nit }}</td>
+            <td><b>{{ e.name }}</b><br><small class="muted">{{ e.address }}</small></td>
+            <td>{{ e.email }}<br><small class="muted">{{ e.phone }}</small></td>
+            <td>{{ usuariosDe(e) }}</td>
+            <td><span class="badge" [ngClass]="esActiva(e) ? 'ok' : 'bad'">{{ esActiva(e) ? 'Activa' : 'Inactiva' }}</span></td>
+            <td class="num actions">
+              <button class="btn ghost sm" (click)="editar(e)"><i class="fas fa-pen"></i> Editar</button>
+              <button class="btn sm" [class.danger]="esActiva(e)" (click)="cambiarEstado(e)" [disabled]="procesando.has(e.nit)">
+                <i class="fas" [ngClass]="procesando.has(e.nit) ? 'fa-spinner fa-spin' : esActiva(e) ? 'fa-ban' : 'fa-check'"></i>
+                {{ esActiva(e) ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!filtradas.length"><td colspan="6" class="empty">No hay empresas que coincidan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

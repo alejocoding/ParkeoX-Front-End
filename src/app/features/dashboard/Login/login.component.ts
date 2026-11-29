@@ -1,99 +1,100 @@
 import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
-import { Roles } from '../../../core/constants/roles';
-import Swal from 'sweetalert2';
+import { AlertService } from '../../../core/services/alert.service';
+import * as V from '../../../core/utils/validators';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
 export class LoginComponent {
+
+  // CONSTANTES
+  passwordFieldType: string = 'password';
+
   email: string = '';
   password: string = '';
   mensajeError: string = '';
+  /** true mientras hay una petición en curso: bloquea reenvíos. */
+  cargando: boolean = false;
 
   constructor(
     private http: HttpClient,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private alertas: AlertService
   ) {}
 
-    login(): void {
+  showPassword() {
+    this.passwordFieldType = this.passwordFieldType === 'password' ? 'text' : 'password';
+  }
 
+  login(): void {
 
+    if (this.cargando) return;
+
+    this.mensajeError = '';
+
+    const error = V.email(this.email) ?? (this.password ? null : 'La contraseña es obligatoria.');
+    if (error) {
+      this.mensajeError = error;
+      return;
+    }
+
+    this.cargando = true;
 
     this.http.post<{ token: string }>(
       'http://localhost:8080/auth/login',
       {
-        email: this.email,
+        email: this.email.trim().toLowerCase(),
         password: this.password
       }
     ).subscribe({
 
       next: (response) => {
+        this.cargando = false;
+
+        if (!response?.token) {
+          this.mensajeError = 'El servidor no devolvió una sesión válida. Intenta de nuevo.';
+          return;
+        }
 
         this.authService.saveToken(response.token);
 
-        const rol = this.authService.getRol();
+        // cada rol entra a su propia interfaz
+        const destino = this.authService.homeRoute();
 
-        switch (rol) {
-
-          case Roles.SUPERADMIN:
-          case Roles.ADMIN:
-            this.router.navigate(['/admin/dashboard']);
-            break;
-
-          case Roles.USER:
-            this.router.navigate(['/home']);
-            break;
-
-          default:
-            this.router.navigate(['/login']);
+        if (destino === '/login') {
+          localStorage.removeItem('token');
+          this.mensajeError = 'Tu cuenta no tiene un rol válido asignado. Contacta al administrador.';
+          return;
         }
+
+        this.router.navigate([destino]);
       },
 
       error: (error) => {
-
+        this.cargando = false;
         console.error('Error:', error);
 
         if (error.status === 401) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error de autenticación',
-            text: 'Correo electrónico o contraseña incorrectos'
-          });
-        }
-        else if (error.status === 0) {
-           Swal.fire({
-            icon: 'error',
-            title: 'Error de conexión',
-            text: 'No se pudo conectar con el servidor'
-          });
-
-        }
-        else if (error.status === 403) {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Acceso restringido',
-            text: error.error?.message || 'Licencia vencida. Por favor contáctate al 314 282 2521 para renovarla.'
-          });
-        }
-        else {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Error de servidor',
-            text: 'Error inesperado'
-          });
+          this.mensajeError = 'Correo electrónico o contraseña incorrectos.';
+        } else if (error.status === 403) {
+          this.alertas.aviso(
+            'Acceso restringido',
+            error.error?.message || 'Licencia vencida o cuenta inactiva. Contáctate al 314 282 2521 para resolverlo.'
+          );
+        } else {
+          this.alertas.error(error, 'No se pudo iniciar sesión');
         }
       }
     });
   }
 }
-
-

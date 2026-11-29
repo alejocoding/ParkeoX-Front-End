@@ -5,7 +5,8 @@ import { UsuarioService } from '../../../../services/usuario.service';
 import { AuthService } from '../../../../services/auth.service';
 import { RolesService } from '../../../../services/roles.service';
 import { StatusService } from '../../../../services/status.service';
-import Swal from 'sweetalert2';
+import { AlertService } from '../../../../core/services/alert.service';
+import * as V from '../../../../core/utils/validators';
 
 @Component({
   selector: 'app-personal-detail',
@@ -17,6 +18,8 @@ import Swal from 'sweetalert2';
 export class PersonalDetailComponent implements OnInit {
 
   @Input() usuario: any;
+  /** Usuarios ya registrados, para detectar correos duplicados antes de enviar. */
+  @Input() existentes: any[] = [];
   @Output() close = new EventEmitter<void>();
   @Output() usuarioActualizado = new EventEmitter<void>();
 
@@ -35,7 +38,8 @@ export class PersonalDetailComponent implements OnInit {
     private usuarioService: UsuarioService,
     private authService: AuthService,
     private rolesService: RolesService,
-    private statusService: StatusService
+    private statusService: StatusService,
+    private alertas: AlertService
   ) {}
 
   ngOnInit(): void {
@@ -51,7 +55,7 @@ export class PersonalDetailComponent implements OnInit {
         this.roles = (data ?? []).filter((r: any) => r.rol !== 'SUPERADMIN');
         this.editedRoleId = this.roles.find((r) => r.rol === this.usuario?.role)?.id ?? null;
       },
-      error: () => Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudieron cargar los roles disponibles' })
+      error: (err) => this.alertas.error(err, 'No se pudieron cargar los roles')
     });
 
     this.statusService.getStatus().subscribe({
@@ -59,7 +63,7 @@ export class PersonalDetailComponent implements OnInit {
         this.statusList = data ?? [];
         this.editedStatusId = this.statusList.find((s) => s.status === this.usuario?.status)?.id ?? null;
       },
-      error: () => Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudieron cargar los estados disponibles' })
+      error: (err) => this.alertas.error(err, 'No se pudieron cargar los estados')
     });
   }
 
@@ -68,17 +72,20 @@ export class PersonalDetailComponent implements OnInit {
   }
 
   private validar(): boolean {
-    if (!this.editedName.trim() || !this.editedCedula.trim() || !this.editedTelefono.trim() || !this.editedEmail.trim()) {
-      Swal.fire({ icon: 'warning', title: 'Campos requeridos', text: 'Completa todos los campos antes de continuar' });
+    const email = this.editedEmail.trim().toLowerCase();
+
+    const problemas = V.todos(
+      V.nombre(this.editedName),
+      V.telefono(this.editedTelefono),
+      V.email(this.editedEmail),
+      this.esUnoMismo || this.editedRoleId ? null : 'Selecciona el rol del integrante.',
+      this.existentes.some(u => u.email?.toLowerCase() === email && u.cedula !== this.usuario?.cedula) ? 'Otro integrante ya usa ese correo.' : null
+    );
+
+    if (problemas.length) {
+      this.alertas.invalido(problemas);
       return false;
     }
-
-    const telNumero = Number(this.editedTelefono.replace(/\D/g, ''));
-    if (!telNumero || Number.isNaN(telNumero)) {
-      Swal.fire({ icon: 'warning', title: 'Teléfono inválido', text: 'Ingresa un número de teléfono válido' });
-      return false;
-    }
-
     return true;
   }
 
@@ -102,24 +109,13 @@ export class PersonalDetailComponent implements OnInit {
     this.usuarioService.updateUsuario(this.usuario.cedula, actualizado).subscribe({
       next: () => {
         this.guardando = false;
-        Swal.fire({
-          icon: 'success',
-          title: '¡Actualizado!',
-          text: 'Los datos del integrante se actualizaron correctamente',
-          timer: 2000,
-          showConfirmButton: false
-        });
+        this.alertas.exito('¡Actualizado!', 'Los datos del integrante se actualizaron correctamente');
         this.usuarioActualizado.emit();
         this.closeModal();
       },
       error: (err) => {
         this.guardando = false;
-        const msg = err.status === 403
-          ? 'Sin permisos para actualizar. Verifica que tu sesión esté activa.'
-          : err.status === 404
-          ? 'Usuario no encontrado en el servidor.'
-          : 'No se pudo actualizar el usuario. Intenta de nuevo.';
-        Swal.fire({ icon: 'error', title: `Error ${err.status ?? ''}`, text: msg });
+        this.alertas.error(err, 'No se pudo actualizar el usuario');
       }
     });
   }

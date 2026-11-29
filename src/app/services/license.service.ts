@@ -18,4 +18,21 @@ export class LicenseService {
   requestRenewal(idLicense: string): Observable<any> {
     return this.http.post(`${this.api}/${idLicense}/renewal-request`, {});
   }
+
+  // --- SuperAdmin ---
+  getAllLicenses(): Observable<any[]> {
+    return this.http.get<any[]>(this.api);
+  }
+
+  getLicenseTypes(): Observable<any[]> {
+    return this.http.get<any[]>('http://localhost:8080/basics/licensesType');
+  }
+
+  createLicense(license: any): Observable<any> {
+    return this.http.post(this.api, license);
+  }
+
+  updateLicense(id: string | number, license: any): Observable<any> {
+    return this.http.put(`${this.api}/${id}`, license);
+  }
 }

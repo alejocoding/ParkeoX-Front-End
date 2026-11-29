@@ -1,3 +1,4 @@
+import { estaCerrado } from '../../../../core/utils/tickets';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -5,6 +6,8 @@ import { TicketService } from '../../../../services/ticket.service';
 import { StatusService } from '../../../../services/status.service';
 import { detectVehicleType, vehicleLabel } from '../utils/plate.util';
 import Swal from 'sweetalert2';
+import { firstValueFrom } from 'rxjs';
+import { AlertService } from '../../../../core/services/alert.service';
 
 const PAYMENT_METHODS = ['Efectivo', 'Tarjeta', 'Nequi'];
 
@@ -26,10 +29,13 @@ export class TicketDetailComponent implements OnChanges {
   selectedTariffId: number | null = null;
   elapsedLabel: string = '';
   statusOptions: any[] = [];
+  /** true mientras se procesa el cierre: evita cobrar/cerrar dos veces. */
+  cerrando = false;
 
   constructor(
     private ticketService: TicketService,
-    private statusService: StatusService
+    private statusService: StatusService,
+    private alertas: AlertService
   ) {
     this.statusService.getStatus().subscribe({
       next: (data) => this.statusOptions = data ?? [],
@@ -53,7 +59,7 @@ export class TicketDetailComponent implements OnChanges {
   }
 
   get isClosed(): boolean {
-    return this.ticket?.status?.toLowerCase?.() === 'cerrado';
+    return estaCerrado(this.ticket?.status);
   }
 
   get selectedTariff(): any {
@@ -78,35 +84,39 @@ export class TicketDetailComponent implements OnChanges {
     // Solo actualiza la vista previa del total; se guarda al cerrar el ticket.
   }
 
-  closeTicket(): void {
-    if (!this.ticket) return;
+  async closeTicket(): Promise<void> {
+    if (!this.ticket || this.cerrando) return;
+
+    if (this.isClosed) {
+      this.alertas.aviso('Ticket ya cerrado', 'Este ticket ya fue cobrado y cerrado.');
+      return;
+    }
 
     if (!this.selectedTariff) {
-      Swal.fire({ icon: 'warning', title: 'Selecciona una tarifa', text: 'Debes elegir una tarifa antes de cerrar el ticket' });
+      this.alertas.aviso('Selecciona una tarifa', 'Debes elegir una tarifa antes de cerrar el ticket.');
       return;
     }
 
-    const closedStatus = this.statusOptions.find((s) => s.status?.toLowerCase() === 'cerrado');
+    const closedStatus = this.statusOptions.find((s) => estaCerrado(s.status));
     if (!closedStatus) {
-      Swal.fire({ icon: 'error', title: 'Error', text: 'No se encontró el estado "Cerrado" configurado' });
+      this.alertas.aviso('Estado no disponible', 'No se encontró en el sistema el estado de ticket cerrado (Inactivo). Actualiza la página e intenta de nuevo.');
       return;
     }
 
-    Swal.fire({
-      icon: 'question',
-      title: '¿Cerrar ticket?',
-      text: `Se cobrará ${this.selectedTariff.price.toLocaleString('es-CO')} COP (${this.selectedTariff.vehicleType})`,
-      showCancelButton: true,
-      confirmButtonText: 'Sí, cerrar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#7c3aed'
-    }).then((result) => {
-      if (!result.isConfirmed) return;
-      this.askPaymentMethod();
+    const confirmado = await this.alertas.confirmar({
+      titulo: '¿Cerrar ticket?',
+      html: `Placa <b>${this.alertas.escapar(this.ticket.vehicle)}</b><br>Se cobrará <b>$${this.selectedTariff.price.toLocaleString('es-CO')} COP</b> (${this.alertas.escapar(this.selectedTariff.vehicleType)})`,
+      confirmar: 'Sí, continuar'
     });
+    if (!confirmado) return;
+
+    this.askPaymentMethod(closedStatus.id);
   }
 
-  private askPaymentMethod(): void {
+  /** Pide la forma de pago y envía el cierre dentro de la misma alerta (con loader): no permite doble clic. */
+  private askPaymentMethod(closedStatusId: number): void {
+    this.cerrando = true;
+
     Swal.fire({
       icon: 'info',
       title: 'Forma de pago',
@@ -117,47 +127,34 @@ export class TicketDetailComponent implements OnChanges {
       }, {}),
       inputValidator: (value) => (!value ? 'Selecciona una forma de pago' : undefined),
       confirmButtonText: 'Confirmar cierre',
-      confirmButtonColor: '#7c3aed',
       showCancelButton: true,
-      cancelButtonText: 'Cancelar'
-    }).then((result) => {
-      if (!result.isConfirmed || !result.value) return;
-      this.performClose(result.value);
-    });
-  }
-
-  private performClose(paymentMethod: string): void {
-    const closedStatus = this.statusOptions.find((s) => s.status?.toLowerCase() === 'cerrado');
-
-    const updated = {
-      vehicle: this.ticket.vehicle,
-      checkInAt: this.ticket.checkInAt,
-      checkOutAt: new Date().toISOString(),
-      status: closedStatus.id,
-      total: this.selectedTariff.price,
-      tariff: this.selectedTariff.id,
-      paymentMethod
-    };
-
-    this.ticketService.updateTicket(this.ticket.id, updated).subscribe({
-      next: () => {
-        Swal.fire({
-          icon: 'success',
-          title: 'Ticket cerrado',
-          text: `Pago registrado: ${paymentMethod}`,
-          timer: 2000,
-          showConfirmButton: false
-        });
-        this.ticketClosed.emit();
-      },
-      error: (err) => {
-        const msg = err.status === 403
-          ? 'Sin permisos para cerrar el ticket. Verifica que tu sesión esté activa.'
-          : err.status === 404
-          ? 'Ticket no encontrado en el servidor.'
-          : 'No se pudo cerrar el ticket. Intenta de nuevo.';
-        Swal.fire({ icon: 'error', title: `Error ${err.status}`, text: msg });
+      cancelButtonText: 'Cancelar',
+      reverseButtons: true,
+      showLoaderOnConfirm: true,
+      allowOutsideClick: () => !Swal.isLoading(),
+      allowEscapeKey: () => !Swal.isLoading(),
+      preConfirm: async (paymentMethod: string) => {
+        try {
+          await firstValueFrom(this.ticketService.updateTicket(this.ticket.id, {
+            vehicle: this.ticket.vehicle,
+            checkInAt: this.ticket.checkInAt,
+            checkOutAt: new Date().toISOString(),
+            status: closedStatusId,
+            total: this.selectedTariff.price,
+            tariff: this.selectedTariff.id,
+            paymentMethod
+          }));
+          return paymentMethod;
+        } catch (err: any) {
+          Swal.showValidationMessage(this.alertas.mensaje(err));
+          return false;
+        }
       }
+    }).then((result) => {
+      this.cerrando = false;
+      if (!result.isConfirmed) return;
+      this.alertas.exito('Ticket cerrado', `Pago registrado: ${result.value}`);
+      this.ticketClosed.emit();
     });
   }
 

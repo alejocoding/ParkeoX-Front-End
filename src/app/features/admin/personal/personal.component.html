@@ -111,7 +111,7 @@
               class="btn-action toggle"
               [class.activate]="esInactivo(usuario.status)"
               [class.deactivate]="!esInactivo(usuario.status)"
-              [disabled]="isCurrentUser(usuario)"
+              [disabled]="isCurrentUser(usuario) || procesando.has('' + usuario.cedula)"
               [title]="esInactivo(usuario.status) ? 'Activar' : 'Desactivar'"
               (click)="toggleEstado(usuario)">
               <i class="fa-solid" [class.fa-user-check]="esInactivo(usuario.status)" [class.fa-user-slash]="!esInactivo(usuario.status)"></i>
@@ -143,7 +143,7 @@
 
 </div>
 
-<app-personal-modal
+<app-personal-modal [existentes]="usuarios"
   *ngIf="showCreateModal"
   [companyId]="companyId"
   [companyName]="companyName"
@@ -151,7 +151,7 @@
   (usuarioCreado)="onUsuarioCreado()">
 </app-personal-modal>
 
-<app-personal-detail
+<app-personal-detail [existentes]="usuarios"
   *ngIf="showEditModal"
   [usuario]="selectedUsuario"
   (close)="closeEditModal()"

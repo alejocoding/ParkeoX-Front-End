@@ -1,4 +1,9 @@
-<app-side-bar></app-side-bar>
-<div class="dashboard-content">
-  <router-outlet></router-outlet>
+<div class="app-shell">
+  <button class="burger" type="button" aria-label="Abrir menú" (click)="menuAbierto = !menuAbierto">
+    <i class="fas" [class.fa-bars]="!menuAbierto" [class.fa-xmark]="menuAbierto"></i>
+  </button>
+  <app-side-bar [abierto]="menuAbierto" (cerrar)="menuAbierto = false"></app-side-bar>
+  <div class="dashboard-content">
+    <router-outlet></router-outlet>
+  </div>
 </div>

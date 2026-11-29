@@ -1,0 +1,67 @@
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Usuarios</h1>
+      <p>Todos los usuarios de la plataforma · {{ usuarios.length }} registrados</p>
+    </div>
+    <button class="btn" (click)="crear()" [disabled]="cargando"><i class="fas fa-user-plus"></i> Nuevo usuario</button>
+  </div>
+
+  <div class="toolbar">
+    <label class="field">Buscar <input type="text" placeholder="Nombre, correo o cédula" [(ngModel)]="busqueda"></label>
+    <label class="field">Rol
+      <select [(ngModel)]="filtroRol">
+        <option value="">Todos</option>
+        <option *ngFor="let r of roles" [value]="r.rol">{{ r.rol }}</option>
+      </select>
+    </label>
+    <label class="field">Empresa
+      <select [(ngModel)]="filtroEmpresa">
+        <option value="">Todas</option>
+        <option *ngFor="let e of empresas" [value]="e.name">{{ e.name }}</option>
+      </select>
+    </label>
+    <label class="field">Estado
+      <select [(ngModel)]="filtroEstado">
+        <option value="">Todos</option>
+        <option value="activo">Activos</option>
+        <option value="inactivo">Inactivos</option>
+      </select>
+    </label>
+  </div>
+
+  <div *ngIf="cargando" class="panel empty"><i class="fas fa-spinner fa-spin"></i> Cargando usuarios...</div>
+
+  <div *ngIf="errorCarga" class="panel alert-box">
+    <i class="fas fa-triangle-exclamation"></i>
+    <div><b>No se pudieron cargar los usuarios</b><p>{{ errorCarga }}</p></div>
+    <button class="btn ghost" (click)="cargar()">Reintentar</button>
+  </div>
+
+  <div class="panel" *ngIf="!cargando && !errorCarga">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cédula</th><th>Nombre</th><th>Correo</th><th>Empresa</th><th>Rol</th><th>Estado</th><th class="num">Acciones</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let u of filtrados">
+            <td>{{ u.cedula }}</td>
+            <td><b>{{ u.name }}</b> <span class="badge" *ngIf="esYo(u)">Tú</span></td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.company || '—' }}</td>
+            <td><span class="badge" [ngClass]="claseRol(u.role)">{{ u.role }}</span></td>
+            <td><span class="badge" [ngClass]="activo(u) ? 'ok' : 'bad'">{{ activo(u) ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="num actions">
+              <button class="btn ghost sm" (click)="editar(u)"><i class="fas fa-pen"></i> Editar</button>
+              <button class="btn sm" [class.danger]="activo(u)" (click)="cambiarEstado(u)" [disabled]="procesando.has('' + u.cedula) || esYo(u)">
+                <i class="fas" [ngClass]="procesando.has('' + u.cedula) ? 'fa-spinner fa-spin' : activo(u) ? 'fa-ban' : 'fa-check'"></i>
+                {{ activo(u) ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!filtrados.length"><td colspan="7" class="empty">No hay usuarios que coincidan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

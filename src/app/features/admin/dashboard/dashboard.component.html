@@ -2,165 +2,89 @@
 
   <!-- TOPBAR -->
   <div class="topbar">
-
     <div>
-      <h1>Welcome back, Admin {{ nombre }}
-      </h1>
+      <h1>Bienvenido, {{ nombre }}</h1>
       <p>Administrador de {{ company }}</p>
     </div>
-
     <div class="topbar-actions">
-
-      <button class="icon-btn notification">
-        <i class="fas fa-bell"></i>
-        <span>2</span>
-      </button>
-
+      <a routerLink="/admin/reports" class="quick-link"><i class="fas fa-file-pdf"></i> Reportes</a>
+      <a routerLink="/admin/accounts" class="quick-link"><i class="fas fa-calculator"></i> Arqueo</a>
     </div>
-
   </div>
 
-
+  <div class="error-banner" *ngIf="errorCarga" role="alert">
+    <i class="fas fa-triangle-exclamation"></i>
+    <div><b>No se pudieron cargar los datos</b><p>{{ errorCarga }}</p></div>
+    <button type="button" (click)="cargarVentas()">Reintentar</button>
+  </div>
 
   <!-- CARDS -->
   <div class="stats-grid">
-
-    <div class="card">
-      <div class="card-top">
-        <h3>Total balance</h3>
-        <button><i class="fas fa-arrow-up"></i></button>
-      </div>
-
-      <h2>$15,700</h2>
+    <div class="card hero-card">
+      <div class="card-top"><h3>Ventas de hoy</h3><i class="fas fa-sack-dollar"></i></div>
+      <h2>{{ cargando ? '...' : ventas.moneda(ventasHoy) }}</h2>
     </div>
-
     <div class="card">
-      <div class="card-top">
-        <h3>Tickets del dia</h3>
-        <button><i class="fas fa-arrow-up"></i></button>
-      </div>
-
-      <h2>$8,500</h2>
+      <div class="card-top"><h3>Tickets de hoy</h3><i class="fas fa-ticket"></i></div>
+      <h2>{{ cargando ? '...' : ticketsHoy }}</h2>
     </div>
-
     <div class="card">
-      <div class="card-top">
-        <h3>Expense</h3>
-        <button><i class="fas fa-arrow-up"></i></button>
-      </div>
-
-      <h2>$6,222</h2>
+      <div class="card-top"><h3>Vehículos en el parqueadero</h3><i class="fas fa-car"></i></div>
+      <h2>{{ cargando ? '...' : activos }}</h2>
+    </div>
+    <div class="card">
+      <div class="card-top"><h3>Ventas del mes</h3><i class="fas fa-calendar"></i></div>
+      <h2>{{ cargando ? '...' : ventas.moneda(ventasMes) }}</h2>
     </div>
   </div>
 
-  <!-- CHARTS -->
+  <!-- GRÁFICOS -->
   <div class="charts-grid">
-  <!-- TABLE -->
-  <div class="bottom-grid">
 
-    <div class="table-card">
-
-      <div class="card-header">
-        <h3>Recent transactions</h3>
-
-        <div class="chart-filters">
-          <button>All accounts</button>
-          <button>See all</button>
+    <div class="chart-card">
+      <div class="card-header"><h3>Ventas · últimos 7 días</h3></div>
+      <div class="week-bars">
+        <div class="week-col" *ngFor="let d of ultimosDias">
+          <span class="week-val">{{ d.total ? ventas.moneda(d.total) : '' }}</span>
+          <div class="week-bar" [style.height.%]="d.alto" [title]="ventas.moneda(d.total)"></div>
+          <small>{{ d.etiqueta }}</small>
         </div>
       </div>
-
-      <table>
-
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Amount</th>
-            <th>Payment name</th>
-            <th>Method</th>
-            <th>Category</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <tr>
-            <td>25 Jul 12:30</td>
-            <td>-$10</td>
-            <td>YouTube</td>
-            <td>VISA ****3254</td>
-            <td>Subscription</td>
-          </tr>
-
-          <tr>
-            <td>26 Jul 15:00</td>
-            <td>-$150</td>
-            <td>Reserved</td>
-            <td>Mastercard ****2154</td>
-            <td>Shopping</td>
-          </tr>
-
-          <tr>
-            <td>27 Jul 9:00</td>
-            <td>-$80</td>
-            <td>Yaposhka</td>
-            <td>Mastercard ****2154</td>
-            <td>Cafe & Restaurants</td>
-          </tr>
-
-        </tbody>
-
-      </table>
-
     </div>
 
-    <!-- SAVINGS -->
-    <div class="table-card">
-
-      <div class="card-header">
-        <h3>Saving goals</h3>
+    <div class="chart-card">
+      <div class="card-header"><h3>Método de pago</h3></div>
+      <div class="goal" *ngFor="let m of porMetodo">
+        <div class="goal-info"><span>{{ m.clave }} · {{ m.cantidad }}</span><span>{{ ventas.moneda(m.total) }}</span></div>
+        <div class="progress"><div class="progress-fill" [style.width.%]="m.pct"></div></div>
       </div>
-
-      <div class="goal">
-
-        <div class="goal-info">
-          <span>MacBook Pro</span>
-          <span>$1,650</span>
-        </div>
-
-        <div class="progress">
-          <div class="progress-fill" style="width: 25%"></div>
-        </div>
-
-      </div>
-
-      <div class="goal">
-
-        <div class="goal-info">
-          <span>New car</span>
-          <span>$60,000</span>
-        </div>
-
-        <div class="progress">
-          <div class="progress-fill" style="width: 42%"></div>
-        </div>
-
-      </div>
-
-      <div class="goal">
-
-        <div class="goal-info">
-          <span>New house</span>
-          <span>$150,000</span>
-        </div>
-
-        <div class="progress">
-          <div class="progress-fill" style="width: 3%"></div>
-        </div>
-
-      </div>
-
+      <p class="muted" *ngIf="!porMetodo.length">Aún no hay ventas registradas</p>
     </div>
 
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-card">
+    <div class="card-header">
+      <h3>Últimas ventas</h3>
+      <a routerLink="/admin/accounts" class="chart-link">Ver todo</a>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Fecha</th><th>Placa</th><th>Tipo</th><th>Método</th><th>Cobró</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let v of recientes">
+          <td>{{ v.fecha | date:'dd MMM HH:mm' }}</td>
+          <td><b>{{ v.placa }}</b></td>
+          <td>{{ v.tipoVehiculo }}</td>
+          <td>{{ v.metodoPago }}</td>
+          <td>{{ v.cobradoPor }}</td>
+          <td>{{ ventas.moneda(v.total) }}</td>
+        </tr>
+        <tr *ngIf="!recientes.length"><td colspan="6" class="muted">Aún no hay ventas registradas</td></tr>
+      </tbody>
+    </table>
   </div>
 
 </div>

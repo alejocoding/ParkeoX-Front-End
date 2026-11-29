@@ -1,0 +1,52 @@
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Licencias</h1>
+      <p>Control de vigencia por empresa · {{ licencias.length }} licencias</p>
+    </div>
+    <button class="btn" (click)="crear()" [disabled]="cargando"><i class="fas fa-plus"></i> Nueva licencia</button>
+  </div>
+
+  <div class="toolbar">
+    <label class="field">Buscar <input type="text" placeholder="Empresa" [(ngModel)]="busqueda"></label>
+    <label class="field">Estado
+      <select [(ngModel)]="filtro">
+        <option value="">Todas</option>
+        <option value="ok">Vigentes</option>
+        <option value="warn">Por vencer (≤ 15 días)</option>
+        <option value="bad">Vencidas</option>
+      </select>
+    </label>
+  </div>
+
+  <div *ngIf="cargando" class="panel empty"><i class="fas fa-spinner fa-spin"></i> Cargando licencias...</div>
+
+  <div *ngIf="errorCarga" class="panel alert-box">
+    <i class="fas fa-triangle-exclamation"></i>
+    <div><b>No se pudieron cargar las licencias</b><p>{{ errorCarga }}</p></div>
+    <button class="btn ghost" (click)="cargar()">Reintentar</button>
+  </div>
+
+  <div class="panel" *ngIf="!cargando && !errorCarga">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Empresa</th><th>Inicio</th><th>Vencimiento</th><th style="min-width:140px">Tiempo restante</th><th>Estado</th><th class="num">Acciones</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let l of filtradas">
+            <td><b>{{ nombreEmpresa(l) }}</b></td>
+            <td>{{ l.beginAt | date:'dd/MM/yyyy' }}</td>
+            <td>{{ l.endAt | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <div class="progress-line"><span [style.width.%]="progreso(l)"></span></div>
+              <small class="muted">{{ estado(l).dias >= 0 ? estado(l).dias + ' días' : 'Venció hace ' + (-estado(l).dias) + ' días' }}</small>
+            </td>
+            <td><span class="badge" [ngClass]="estado(l).clase">{{ estado(l).texto }}</span></td>
+            <td class="num actions"><button class="btn sm" (click)="renovar(l)"><i class="fas fa-rotate"></i> Renovar</button></td>
+          </tr>
+          <tr *ngIf="!filtradas.length"><td colspan="6" class="empty">No hay licencias que coincidan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

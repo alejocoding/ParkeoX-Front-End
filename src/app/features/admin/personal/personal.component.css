@@ -4,10 +4,10 @@
 
 .personal-page {
   padding: 20px;
-  background: #f6f4fb;
+  background: var(--bg);
   min-height: 100vh;
-  color: #1e293b;
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  font-family: 'Poppins', sans-serif;
 }
 
 /* HEADER */
@@ -24,18 +24,18 @@
 .personal-header h1 {
   font-size: 30px;
   margin: 0;
-  color: #1e293b;
+  color: var(--text);
 }
 
 .personal-header p {
-  color: #64748b;
+  color: var(--muted);
   margin-top: 5px;
 }
 
 /* BUTTON */
 
 .btn-create {
-  background: #7c3aed;
+  background: var(--primary);
   border: none;
   color: white;
   padding: 14px 22px;
@@ -50,7 +50,7 @@
 
 .btn-create:hover {
   transform: translateY(-2px);
-  background: #6d28d9;
+  background: var(--primary-600);
 }
 
 /* FILTERS */
@@ -64,17 +64,17 @@
 
 .filter-box,
 .total-box {
-  background: white;
+  background: var(--surface);
   border-radius: 18px;
   padding: 18px 20px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
 }
 
 .filter-box label,
 .total-box label {
   display: block;
-  color: #64748b;
+  color: var(--muted);
   margin-bottom: 10px;
   font-size: 12px;
   font-weight: 700;
@@ -84,12 +84,12 @@
 .filter-box select,
 .filter-box input {
   width: 100%;
-  background: #f8fafc;
-  border: 2px solid #e2e8f0;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 15px;
-  color: #0f172a;
+  color: var(--text);
   outline: none;
   transition: .2s;
   font-family: inherit;
@@ -98,8 +98,8 @@
 
 .filter-box select:focus,
 .filter-box input:focus {
-  border-color: #7c3aed;
-  background: white;
+  border-color: var(--primary);
+  background: var(--surface);
 }
 
 .input-icon {
@@ -111,7 +111,7 @@
 .input-icon i {
   position: absolute;
   left: 14px;
-  color: #94a3b8;
+  color: var(--muted);
   font-size: 14px;
 }
 
@@ -131,17 +131,17 @@
 .total-box h2 {
   font-size: 34px;
   margin: 0;
-  color: #7c3aed;
+  color: var(--primary);
 }
 
 /* TABLE */
 
 .table-container {
-  background: white;
+  background: var(--surface);
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
 }
 
 table {
@@ -150,22 +150,22 @@ table {
 }
 
 thead {
-  background: #f8fafc;
+  background: var(--surface-2);
 }
 
 th {
   padding: 18px;
   text-align: left;
   font-size: 14px;
-  color: #475569;
+  color: var(--muted);
   font-weight: 700;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
 }
 
 td {
   padding: 16px 18px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #334155;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
 }
 
 tbody tr {
@@ -173,22 +173,22 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f8fafc;
+  background: var(--surface-2);
 }
 
 /* NAME */
 
 .name-cell {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--text);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .you-tag {
-  background: #ede9fe;
-  color: #7c3aed;
+  background: var(--primary-soft);
+  color: var(--primary);
   font-size: 11px;
   font-weight: 700;
   padding: 3px 9px;
@@ -206,8 +206,8 @@ tbody tr:hover {
 }
 
 .role-admin {
-  background: rgba(124, 58, 237, 0.12);
-  color: #7c3aed;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
 }
 
 .role-user {
@@ -247,7 +247,7 @@ tbody tr:hover {
   height: 38px;
   border: none;
   border-radius: 10px;
-  background: #eff6ff;
+  background: var(--info-soft);
   color: #2563eb;
   cursor: pointer;
   transition: .2s;
@@ -255,20 +255,20 @@ tbody tr:hover {
 
 .btn-action:hover:not(:disabled) {
   transform: scale(1.05);
-  background: #dbeafe;
+  background: var(--info-soft);
 }
 
 .edit {
-  background: #7c3aed;
+  background: var(--primary);
   color: white;
 }
 
 .edit:hover {
-  background: #6d28d9;
+  background: var(--primary-600);
 }
 
 .toggle.deactivate {
-  background: #fef2f2;
+  background: var(--danger-soft);
   color: #dc2626;
 }
 
@@ -278,7 +278,7 @@ tbody tr:hover {
 }
 
 .toggle.activate {
-  background: #f0fdf4;
+  background: var(--success-soft);
   color: #16a34a;
 }
 
@@ -297,7 +297,7 @@ tbody tr:hover {
 .empty-row {
   text-align: center;
   padding: 50px;
-  color: #94a3b8;
+  color: var(--muted);
   font-size: 15px;
 }
 

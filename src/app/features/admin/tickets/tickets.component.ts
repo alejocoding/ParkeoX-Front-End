@@ -1,3 +1,4 @@
+import { estaCerrado } from '../../../core/utils/tickets';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TicketService } from '../../../services/ticket.service';
@@ -7,7 +8,7 @@ import { AuthService } from '../../../services/auth.service';
 import { CompanyService } from '../../../services/company.service';
 import { TariffsService } from '../../../services/tariffs.service';
 import { detectVehicleType, formatPlate, isValidPlate, vehicleLabel } from './utils/plate.util';
-import Swal from 'sweetalert2';
+import { AlertService } from '../../../core/services/alert.service';
 
 type Tab = 'hoy' | 'detallado';
 
@@ -29,12 +30,15 @@ export class TicketsComponent implements OnInit {
 
   activeTab: Tab = 'hoy';
   detalladoDate: string = this.todayISODate();
+  /** true mientras se crea un ticket: evita registrar el mismo vehículo dos veces. */
+  creando = false;
 
   constructor(
     private ticketService: TicketService,
     private authService: AuthService,
     private companyService: CompanyService,
-    private tariffsService: TariffsService
+    private tariffsService: TariffsService,
+    private alertas: AlertService
   ) {}
 
   ngOnInit(): void {
@@ -44,12 +48,12 @@ export class TicketsComponent implements OnInit {
     if (nit) {
       this.companyService.getCompany(nit).subscribe({
         next: (data) => this.companyName = data?.name ?? '',
-        error: (err) => console.error('Error al cargar la compañía:', err)
+        error: () => this.alertas.toast('error', 'No se pudo cargar la compañía')
       });
 
       this.tariffsService.getTariffsByCompany(nit).subscribe({
         next: (data) => this.tariffs = data ?? [],
-        error: (err) => console.error('Error al cargar tarifas:', err)
+        error: (err) => this.alertas.error(err, 'No se pudieron cargar las tarifas')
       });
     }
   }
@@ -69,7 +73,7 @@ export class TicketsComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error al cargar tickets:', error);
+        this.alertas.error(error, 'No se pudieron cargar los tickets');
       }
     });
   }
@@ -84,19 +88,29 @@ export class TicketsComponent implements OnInit {
   }
 
   quickCreateFromSearch(): void {
+    if (this.creando) return;
+
     const plate = this.searchPlate;
 
     if (!plate.trim()) {
-      Swal.fire({ icon: 'warning', title: 'Campo requerido', text: 'Ingresa la placa del vehículo' });
+      this.alertas.aviso('Campo requerido', 'Ingresa la placa del vehículo.');
       return;
     }
 
     if (!isValidPlate(plate)) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Placa inválida',
-        text: 'Ingresa una placa con formato válido: ABC-123 para carro o ABC-12D para moto.'
-      });
+      this.alertas.aviso(
+        'Placa inválida',
+        'Ingresa una placa con formato válido: ABC-123 para carro o ABC-12D para moto.'
+      );
+      return;
+    }
+
+    const placa = plate.toUpperCase().trim();
+
+    // un vehículo no puede tener dos tickets abiertos a la vez
+    const abierto = this.tickets.find((t) => t.vehicle === placa && !estaCerrado(t.status));
+    if (abierto) {
+      this.alertas.aviso('Vehículo ya registrado', `La placa ${placa} ya tiene un ticket abierto (#${abierto.id}). Ciérralo antes de crear uno nuevo.`);
       return;
     }
 
@@ -104,16 +118,15 @@ export class TicketsComponent implements OnInit {
     const tariff = this.tariffs.find((t) => t.vehicleType === vehicleType);
 
     if (!tariff) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Tarifa no encontrada',
-        text: 'Contacta al administrador para configurar las tarifas de tu empresa'
-      });
+      this.alertas.aviso(
+        'Tarifa no encontrada',
+        `Tu empresa no tiene una tarifa configurada para ${vehicleLabel(vehicleType).toLowerCase()}. Contacta al administrador de la plataforma.`
+      );
       return;
     }
 
     const ticket = {
-      vehicle: plate.toUpperCase().trim(),
+      vehicle: placa,
       tariff: tariff.id,
       status: 1,
       total: tariff.price,
@@ -121,21 +134,18 @@ export class TicketsComponent implements OnInit {
       email: this.authService.getEmail() ?? ''
     };
 
+    this.creando = true;
+
     this.ticketService.createTicket(ticket).subscribe({
       next: () => {
-        Swal.fire({
-          icon: 'success',
-          title: '¡Ticket creado!',
-          text: `Vehículo ${ticket.vehicle} registrado correctamente`,
-          timer: 2000,
-          showConfirmButton: false
-        });
+        this.creando = false;
+        this.alertas.exito('¡Ticket creado!', `Vehículo ${ticket.vehicle} registrado correctamente`);
         this.searchPlate = '';
         this.loadTickets();
       },
       error: (err) => {
-        console.error('Error al crear ticket:', err);
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo crear el ticket' });
+        this.creando = false;
+        this.alertas.error(err, 'No se pudo crear el ticket');
       }
     });
   }
@@ -182,7 +192,7 @@ export class TicketsComponent implements OnInit {
 
   /** Tickets de hoy, sin cerrar. */
   get hoyTickets(): any[] {
-    return this.tickets.filter((t) => this.isToday(t.checkInAt) && t.status?.toLowerCase() !== 'cerrado');
+    return this.tickets.filter((t) => this.isToday(t.checkInAt) && !estaCerrado(t.status));
   }
 
   /** Tickets del día seleccionado en el date picker (incluye cerrados). */

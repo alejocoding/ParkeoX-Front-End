@@ -112,6 +112,13 @@ a{
   margin-bottom: 20px;
 }
 
+.fix{
+    position: absolute;
+    right: 10%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
 /* INPUTS */
 .input-group {
   position: relative;
@@ -209,3 +216,6 @@ a{
     padding: 30px;
   }
 }
+
+.form-error { color: #b91c1c; background: #fee2e2; border-radius: 10px; padding: 10px 14px; font-size: 13px; margin: 0 0 14px; }
+.btn-primary:disabled { opacity: .65; cursor: not-allowed; }

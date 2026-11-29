@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { UsuarioService } from '../../../../services/usuario.service';
 import { RolesService } from '../../../../services/roles.service';
 import { StatusService } from '../../../../services/status.service';
-import Swal from 'sweetalert2';
+import { AlertService } from '../../../../core/services/alert.service';
+import * as V from '../../../../core/utils/validators';
 
 @Component({
   selector: 'app-personal-modal',
@@ -17,6 +18,8 @@ export class PersonalModalComponent implements OnInit {
 
   @Input() companyId: number | null = null;
   @Input() companyName: string = '';
+  /** Usuarios ya registrados, para detectar cédulas/correos duplicados antes de enviar. */
+  @Input() existentes: any[] = [];
   @Output() close = new EventEmitter<void>();
   @Output() usuarioCreado = new EventEmitter<void>();
 
@@ -34,7 +37,8 @@ export class PersonalModalComponent implements OnInit {
   constructor(
     private usuarioService: UsuarioService,
     private rolesService: RolesService,
-    private statusService: StatusService
+    private statusService: StatusService,
+    private alertas: AlertService
   ) {}
 
   ngOnInit(): void {
@@ -42,7 +46,7 @@ export class PersonalModalComponent implements OnInit {
       // SUPERADMIN es un rol de plataforma sin módulo propio todavía:
       // un ADMIN de compañía no puede asignarlo.
       next: (data) => this.roles = (data ?? []).filter((r: any) => r.rol !== 'SUPERADMIN'),
-      error: () => Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudieron cargar los roles disponibles' })
+      error: (err) => this.alertas.error(err, 'No se pudieron cargar los roles')
     });
 
     this.statusService.getStatus().subscribe({
@@ -50,7 +54,7 @@ export class PersonalModalComponent implements OnInit {
         const activo = (data ?? []).find((s: any) => !(s.status ?? '').toLowerCase().includes('inactiv'));
         this.activeStatusId = activo?.id ?? null;
       },
-      error: () => Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudieron cargar los estados disponibles' })
+      error: (err) => this.alertas.error(err, 'No se pudieron cargar los estados')
     });
   }
 
@@ -59,37 +63,25 @@ export class PersonalModalComponent implements OnInit {
   }
 
   private validar(): boolean {
-    if (!this.cedula.trim() || !this.name.trim() || !this.telefono.trim() || !this.email.trim() || !this.password.trim()) {
-      Swal.fire({ icon: 'warning', title: 'Campos requeridos', text: 'Completa todos los campos antes de continuar' });
+    const email = this.email.trim().toLowerCase();
+
+    const problemas = V.todos(
+      V.cedula(this.cedula),
+      V.nombre(this.name),
+      V.telefono(this.telefono),
+      V.email(this.email),
+      V.password(this.password),
+      this.roleId ? null : 'Selecciona el rol del nuevo integrante.',
+      this.existentes.some(u => String(u.cedula) === this.cedula.trim()) ? 'Ya existe un integrante con esa cédula.' : null,
+      this.existentes.some(u => u.email?.toLowerCase() === email) ? 'Ya existe un integrante con ese correo.' : null,
+      this.companyId ? null : 'No se pudo identificar tu compañía. Vuelve a iniciar sesión.',
+      this.activeStatusId ? null : 'No se pudo determinar el estado inicial del usuario. Intenta nuevamente.'
+    );
+
+    if (problemas.length) {
+      this.alertas.invalido(problemas);
       return false;
     }
-
-    if (!this.roleId) {
-      Swal.fire({ icon: 'warning', title: 'Campo requerido', text: 'Selecciona el rol del nuevo integrante' });
-      return false;
-    }
-
-    if (this.password.length < 6) {
-      Swal.fire({ icon: 'warning', title: 'Contraseña débil', text: 'La contraseña debe tener al menos 6 caracteres' });
-      return false;
-    }
-
-    const telNumero = Number(this.telefono.replace(/\D/g, ''));
-    if (!telNumero || Number.isNaN(telNumero)) {
-      Swal.fire({ icon: 'warning', title: 'Teléfono inválido', text: 'Ingresa un número de teléfono válido' });
-      return false;
-    }
-
-    if (!this.companyId) {
-      Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo identificar tu compañía. Vuelve a iniciar sesión.' });
-      return false;
-    }
-
-    if (!this.activeStatusId) {
-      Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo determinar el estado inicial del usuario. Intenta nuevamente.' });
-      return false;
-    }
-
     return true;
   }
 
@@ -112,24 +104,18 @@ export class PersonalModalComponent implements OnInit {
     this.usuarioService.createUsuario(usuario).subscribe({
       next: () => {
         this.guardando = false;
-        Swal.fire({
-          icon: 'success',
-          title: '¡Usuario creado!',
-          text: `${usuario.name} fue registrado correctamente`,
-          timer: 2000,
-          showConfirmButton: false
-        });
+        this.alertas.exito('¡Usuario creado!', `${usuario.name} fue registrado correctamente`);
         this.usuarioCreado.emit();
         this.closeModal();
       },
       error: (err) => {
         this.guardando = false;
-        const msg = err.status === 403
-          ? 'Sin permisos para crear usuarios. Verifica tu sesión.'
-          : err.status === 500
-          ? 'No se pudo crear el usuario. Es posible que el correo o la cédula ya estén registrados.'
-          : 'No se pudo crear el usuario. Intenta de nuevo.';
-        Swal.fire({ icon: 'error', title: `Error ${err.status ?? ''}`, text: msg });
+        // el backend responde 500 cuando la cédula o el correo ya existen
+        const duplicado = err.status === 500 || err.status === 409;
+        this.alertas.error(
+          duplicado ? 'No se pudo crear el usuario. Es posible que el correo o la cédula ya estén registrados.' : err,
+          'No se pudo crear el usuario'
+        );
       }
     });
   }

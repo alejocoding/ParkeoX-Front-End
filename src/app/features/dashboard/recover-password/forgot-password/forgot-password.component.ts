@@ -1,64 +1,63 @@
 import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { RecoverPasswordService } from '../../../../services/recover-password.service';
-import Swal from 'sweetalert2';
+import { AlertService } from '../../../../core/services/alert.service';
+import * as V from '../../../../core/utils/validators';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   selector: 'app-forgot-password',
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.css'
 })
 export class ForgotPasswordComponent {
   email: string = '';
+  cargando: boolean = false;
+  mensajeError: string = '';
 
   constructor(
     private http: HttpClient,
     private router: Router,
-    private recoverPasswordService: RecoverPasswordService
+    private recoverPasswordService: RecoverPasswordService,
+    private alertas: AlertService
   ) {}
 
   enviarCodigo(): void {
 
-    if (!this.email) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Falta el correo',
-        text: 'Ingresa tu correo electrónico'
-      });
+    if (this.cargando) return;
+    this.mensajeError = '';
+
+    const error = V.email(this.email);
+    if (error) {
+      this.mensajeError = error;
       return;
     }
 
+    this.cargando = true;
+    const email = this.email.trim().toLowerCase();
+
     this.http.post(
       'http://localhost:8080/auth/forgot-password',
-      { email: this.email }
+      { email }
     ).subscribe({
 
       next: () => {
-        this.recoverPasswordService.email = this.email;
+        this.cargando = false;
+        this.recoverPasswordService.email = email;
+        this.alertas.exito('Código enviado', `Revisa la bandeja de ${email}`);
         this.router.navigate(['/verify-code']);
       },
 
       error: (error) => {
-
+        this.cargando = false;
         console.error('Error:', error);
-
-        if (error.status === 0) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error de conexión',
-            text: 'No se pudo conectar con el servidor'
-          });
-        } else {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Error de servidor',
-            text: 'Error inesperado'
-          });
-        }
+        this.mensajeError = error.status === 404
+          ? 'No existe una cuenta registrada con ese correo.'
+          : this.alertas.mensaje(error);
       }
     });
   }

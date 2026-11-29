@@ -1,0 +1,111 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Actividad</h1>
+      <p>Historial de lo que hace cada usuario en el sistema{{ empresa && !esSuperAdmin ? ' · ' + empresa : '' }}</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn ghost" (click)="exportarCsv()" [disabled]="exportando || cargando"><i class="fas fa-file-csv"></i> CSV</button>
+      <button class="btn" (click)="exportarPdf()" [disabled]="exportando || cargando"><i class="fas fa-file-pdf"></i> PDF</button>
+    </div>
+  </div>
+
+  <div class="kpis" *ngIf="resumen">
+    <div class="kpi accent"><span>Acciones registradas</span><h2>{{ resumen.total }}</h2></div>
+    <div class="kpi"><span>Tasa de éxito</span><h2>{{ tasaExito }}</h2></div>
+    <div class="kpi"><span>Inicios de sesión</span><h2>{{ resumen.logins }}</h2></div>
+    <div class="kpi"><span>Inicios fallidos</span><h2 [class.alerta]="resumen.failedLogins > 0">{{ resumen.failedLogins }}</h2></div>
+  </div>
+
+  <div class="grid-2" *ngIf="resumen && (resumen.byAction.length || resumen.topUsers.length)">
+    <div class="panel">
+      <h3>Por tipo de acción</h3>
+      <div class="barra" *ngFor="let a of resumen.byAction">
+        <span class="barra-label">{{ etiquetaAccion(a.label) }}</span>
+        <div class="barra-pista"><div class="barra-relleno" [style.width.%]="resumen.total ? a.count / resumen.total * 100 : 0"></div></div>
+        <b>{{ a.count }}</b>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Usuarios más activos</h3>
+      <div class="barra" *ngFor="let u of resumen.topUsers">
+        <span class="barra-label" [title]="u.label">{{ u.label }}</span>
+        <div class="barra-pista"><div class="barra-relleno" [style.width.%]="resumen.total ? u.count / resumen.total * 100 : 0"></div></div>
+        <b>{{ u.count }}</b>
+      </div>
+      <div class="empty" *ngIf="!resumen.topUsers.length">Sin usuarios en el periodo</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <form class="toolbar" (ngSubmit)="buscar()">
+      <label class="field">Desde <input type="date" name="desde" [(ngModel)]="desde"></label>
+      <label class="field">Hasta <input type="date" name="hasta" [(ngModel)]="hasta"></label>
+      <label class="field">Usuario <input type="search" name="email" [(ngModel)]="email" placeholder="correo"></label>
+      <label class="field">Actividad
+        <select name="accion" [(ngModel)]="accion">
+          <option value="">Todas</option>
+          <option *ngFor="let a of acciones" [value]="a.valor">{{ a.texto }}</option>
+        </select>
+      </label>
+      <label class="field">Sección
+        <select name="recurso" [(ngModel)]="recurso">
+          <option value="">Todas</option>
+          <option *ngFor="let r of recursos" [value]="r.valor">{{ r.texto }}</option>
+        </select>
+      </label>
+      <label class="field">Resultado
+        <select name="resultado" [(ngModel)]="resultado">
+          <option value="">Todos</option>
+          <option value="ok">Exitosos</option>
+          <option value="error">Con error</option>
+        </select>
+      </label>
+      <label class="field" *ngIf="esSuperAdmin">NIT compañía <input type="search" name="nit" [(ngModel)]="companyNit"></label>
+      <button class="btn" type="submit"><i class="fas fa-search"></i> Buscar</button>
+      <button class="btn ghost" type="button" (click)="limpiar()">Limpiar</button>
+    </form>
+
+    <div *ngIf="cargando" class="empty">Cargando actividad...</div>
+    <div *ngIf="!cargando && errorCarga" class="empty">{{ errorCarga }}</div>
+
+    <div class="table-wrap" *ngIf="!cargando && !errorCarga">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Actividad</th>
+            <th>Detalle</th>
+            <th>Estado</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of registros">
+            <td class="nowrap">{{ r.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td>
+              <b>{{ r.userName || r.userEmail || 'Anónimo' }}</b>
+              <div class="sub" *ngIf="r.userName && r.userEmail">{{ r.userEmail }}<span *ngIf="r.role"> · {{ r.role }}</span></div>
+            </td>
+            <td>{{ descripcion(r) }}</td>
+            <td><code>{{ r.method }} {{ r.path }}</code><div class="sub" *ngIf="r.details">{{ r.details }}</div></td>
+            <td><span class="badge" [ngClass]="claseBadge(r)">{{ r.statusCode ?? '—' }}</span></td>
+            <td class="nowrap">{{ r.ipAddress || '—' }}</td>
+          </tr>
+          <tr *ngIf="!registros.length"><td colspan="6" class="empty">Sin actividad con estos filtros</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pager" *ngIf="!cargando && totalPaginas > 1">
+      <button class="btn ghost sm" (click)="irAPagina(paginaActual - 1)" [disabled]="paginaActual === 0"><i class="fas fa-chevron-left"></i></button>
+      <span>Página {{ paginaActual + 1 }} de {{ totalPaginas }} · {{ pagina?.totalElements }} registros</span>
+      <button class="btn ghost sm" (click)="irAPagina(paginaActual + 1)" [disabled]="paginaActual >= totalPaginas - 1"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </div>
+
+</div>

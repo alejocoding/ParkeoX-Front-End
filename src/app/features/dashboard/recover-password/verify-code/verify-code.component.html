@@ -53,7 +53,7 @@
       <h2>Verifica tu código</h2>
       <p class="sub">Ingresa el código de 6 dígitos que enviamos a tu correo</p>
 
-      <form (ngSubmit)="verificarCodigo()">
+      <form (ngSubmit)="verificarCodigo()" novalidate>
 
         <div class="input-group">
           <i class="fas fa-key"></i>
@@ -65,8 +65,10 @@
           <a routerLink="/forgot-password">Reenviar</a>
         </p>
 
-        <button type="submit" class="btn-primary">
-          Verificar código
+        <p class="form-error" *ngIf="mensajeError" role="alert"><i class="fas fa-circle-exclamation"></i> {{ mensajeError }}</p>
+
+        <button type="submit" class="btn-primary" [disabled]="cargando">
+          {{ cargando ? 'Procesando...' : 'Verificar código' }}
         </button>
 
         <p class="switch">

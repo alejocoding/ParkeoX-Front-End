@@ -1,0 +1,7 @@
+.report-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.report-card { text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: .2s; }
+.report-card i { color: var(--primary); font-size: 20px; }
+.report-card small { color: var(--muted); }
+.report-card:hover { border-color: var(--primary-300); }
+.report-card.active { border-color: var(--primary); box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 18%, transparent); }
+tfoot td { border-top: 2px solid var(--primary-soft-2); background: var(--primary-soft); }

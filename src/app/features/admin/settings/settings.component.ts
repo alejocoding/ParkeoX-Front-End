@@ -5,12 +5,14 @@ import { AuthService } from '../../../services/auth.service';
 import { UsuarioService } from '../../../services/usuario.service';
 import { CompanyService } from '../../../services/company.service';
 import { StatusService } from '../../../services/status.service';
-import Swal from 'sweetalert2';
+import { AlertService } from '../../../core/services/alert.service';
+import { ThemeSettingsComponent } from '../../../shared/components/theme-settings/theme-settings.component';
+import * as V from '../../../core/utils/validators';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ThemeSettingsComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css'
 })
@@ -44,7 +46,8 @@ export class SettingsComponent implements OnInit {
     private authService: AuthService,
     private usuarioService: UsuarioService,
     private companyService: CompanyService,
-    private statusService: StatusService
+    private statusService: StatusService,
+    private alertas: AlertService
   ) {
     this.nit = this.authService.getcompany() ?? '';
   }
@@ -69,7 +72,7 @@ export class SettingsComponent implements OnInit {
       },
       error: () => {
         this.cargandoPerfil = false;
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cargar tu perfil' });
+        this.alertas.error('No se pudo cargar tu perfil. Actualiza la página e intenta de nuevo.', 'Error al cargar');
       }
     });
   }
@@ -99,7 +102,7 @@ export class SettingsComponent implements OnInit {
       },
       error: () => {
         this.cargandoCompania = false;
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cargar la información de la compañía' });
+        this.alertas.error('No se pudo cargar la información de la compañía. Actualiza la página e intenta de nuevo.', 'Error al cargar');
       }
     });
   }
@@ -109,7 +112,12 @@ export class SettingsComponent implements OnInit {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      Swal.fire({ icon: 'warning', title: 'Archivo inválido', text: 'Selecciona un archivo de imagen' });
+      this.alertas.aviso('Archivo inválido', 'Selecciona un archivo de imagen (PNG, JPG o SVG).');
+      return;
+    }
+
+    if (file.size > 1024 * 1024) {
+      this.alertas.aviso('Imagen demasiado grande', 'El logo no puede pesar más de 1 MB.');
       return;
     }
 
@@ -121,13 +129,16 @@ export class SettingsComponent implements OnInit {
   }
 
   guardarPerfil(): void {
-    if (!this.userName.trim()) {
-      Swal.fire({ icon: 'warning', title: 'Campo requerido', text: 'El nombre no puede estar vacío' });
+    if (this.guardandoPerfil) return;
+
+    const error = V.nombre(this.userName);
+    if (error) {
+      this.alertas.invalido(error);
       return;
     }
 
     if (!this.userCedula) {
-      Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo identificar tu usuario. Vuelve a iniciar sesión.' });
+      this.alertas.aviso('No se pudo identificar tu usuario', 'Vuelve a iniciar sesión e intenta de nuevo.');
       return;
     }
 
@@ -136,30 +147,27 @@ export class SettingsComponent implements OnInit {
     this.usuarioService.updateUsuario(this.userCedula, { name: this.userName.trim() }).subscribe({
       next: () => {
         this.guardandoPerfil = false;
-        Swal.fire({
-          icon: 'success',
-          title: '¡Perfil actualizado!',
-          text: 'Cierra sesión y vuelve a iniciar para ver tu nombre actualizado en todo el sistema.'
-        });
+        this.alertas.exito('¡Perfil actualizado!', 'Cierra sesión y vuelve a iniciar para ver tu nombre actualizado en todo el sistema.');
       },
       error: (err) => {
         this.guardandoPerfil = false;
-        const msg = err.status === 403
-          ? 'Sin permisos para actualizar tu perfil.'
-          : 'No se pudo actualizar tu nombre. Intenta de nuevo.';
-        Swal.fire({ icon: 'error', title: `Error ${err.status ?? ''}`, text: msg });
+        this.alertas.error(err, 'No se pudo actualizar tu perfil');
       }
     });
   }
 
   guardarCompania(): void {
-    if (!this.companyName.trim() || !this.companyNit.trim()) {
-      Swal.fire({ icon: 'warning', title: 'Campos requeridos', text: 'El nombre y el NIT de la compañía no pueden estar vacíos' });
-      return;
-    }
+    if (this.guardandoCompania) return;
 
-    if (!this.companyStatusId) {
-      Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo determinar el estado actual de la compañía. Intenta nuevamente.' });
+    const problemas = V.todos(
+      V.nombre(this.companyName, 'El nombre de la compañía'),
+      V.nit(this.companyNit),
+      V.telefono(this.companyPhone, false),
+      this.companyEmail.trim() ? V.email(this.companyEmail, 'El correo de la compañía') : null,
+      this.companyStatusId ? null : 'No se pudo determinar el estado actual de la compañía. Actualiza la página.'
+    );
+    if (problemas.length) {
+      this.alertas.invalido(problemas);
       return;
     }
 
@@ -168,9 +176,9 @@ export class SettingsComponent implements OnInit {
     const payload = {
       name: this.companyName.trim(),
       nit: this.companyNit.trim(),
-      address: this.companyAddress,
-      phone: this.companyPhone,
-      email: this.companyEmail,
+      address: this.companyAddress.trim(),
+      phone: this.companyPhone.trim(),
+      email: this.companyEmail.trim().toLowerCase(),
       logo: this.companyLogo,
       status: this.companyStatusId
     };
@@ -181,20 +189,16 @@ export class SettingsComponent implements OnInit {
       next: () => {
         this.guardandoCompania = false;
         this.originalNit = payload.nit;
-        Swal.fire({
-          icon: 'success',
-          title: '¡Compañía actualizada!',
-          text: nitCambio
+        this.alertas.exito(
+          '¡Compañía actualizada!',
+          nitCambio
             ? 'El NIT cambió: cierra sesión y vuelve a iniciar para que el cambio se refleje en todo el sistema.'
             : 'Los datos de la compañía se actualizaron correctamente.'
-        });
+        );
       },
       error: (err) => {
         this.guardandoCompania = false;
-        const msg = err.status === 404
-          ? 'No se encontró la compañía en el servidor.'
-          : 'No se pudo actualizar la compañía. Intenta de nuevo.';
-        Swal.fire({ icon: 'error', title: `Error ${err.status ?? ''}`, text: msg });
+        this.alertas.error(err, 'No se pudo actualizar la compañía');
       }
     });
   }

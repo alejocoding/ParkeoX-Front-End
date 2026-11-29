@@ -11,11 +11,21 @@ import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component
 import { PublicLayoutComponent } from './layouts/public-layout/public-layout.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { DashboardComponent } from './features/admin/dashboard/dashboard.component';
-import { authGuard } from './guards/auth.guard';
+import { authGuard, guestGuard } from './guards/auth.guard';
 import { TicketsComponent } from './features/admin/tickets/tickets.component';
 import { PersonalComponent } from './features/admin/personal/personal.component';
 import { SettingsComponent } from './features/admin/settings/settings.component';
 import { LicensesComponent } from './features/admin/licenses/licenses.component';
+import { AccountsComponent } from './features/admin/accounts/accounts.component';
+import { ReportsComponent } from './features/admin/reports/reports.component';
+import { ActivityComponent } from './features/admin/activity/activity.component';
+import { SuperAdminLayoutComponent } from './layouts/superadmin-layout/superadmin-layout.component';
+import { SaDashboardComponent } from './features/superadmin/dashboard/sa-dashboard.component';
+import { EmpresasComponent } from './features/superadmin/empresas/empresas.component';
+import { UsuariosComponent } from './features/superadmin/usuarios/usuarios.component';
+import { LicenciasComponent } from './features/superadmin/licencias/licencias.component';
+import { TarifasComponent } from './features/superadmin/tarifas/tarifas.component';
+import { SaConfiguracionComponent } from './features/superadmin/configuracion/sa-configuracion.component';
 import { Roles } from './core/constants/roles';
 
 
@@ -42,7 +52,8 @@ export const routes: Routes = [
 
       {
         path: 'login',
-        component: LoginComponent
+        component: LoginComponent,
+        canActivate: [guestGuard]
       },
 
       {
@@ -67,17 +78,40 @@ export const routes: Routes = [
     ]
   },
   {
+    // INTERFAZ DEL ADMINISTRADOR (cliente): opera su propio parqueadero
     path: 'admin',
     component: AdminLayoutComponent,
     canActivate: [authGuard],
-    data: { roles: [Roles.ADMIN, Roles.SUPERADMIN] },
+    data: { roles: [Roles.ADMIN] },
     children: [
-      {path:'dashboard', component: DashboardComponent },
-      {path:'tickets', component: TicketsComponent },
-      {path:'personal', component: PersonalComponent },
-      {path:'settings', component: SettingsComponent },
-      {path:'licenses', component: LicensesComponent }
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: DashboardComponent },
+      { path: 'tickets', component: TicketsComponent },
+      { path: 'personal', component: PersonalComponent },
+      { path: 'settings', component: SettingsComponent },
+      { path: 'licenses', component: LicensesComponent },
+      { path: 'accounts', component: AccountsComponent },
+      { path: 'reports', component: ReportsComponent },
+      { path: 'activity', component: ActivityComponent }
     ]
-  }
-
+  },
+  {
+    // INTERFAZ DEL SUPERADMIN: gestión global de la plataforma
+    path: 'superadmin',
+    component: SuperAdminLayoutComponent,
+    canActivate: [authGuard],
+    data: { roles: [Roles.SUPERADMIN] },
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: SaDashboardComponent },
+      { path: 'empresas', component: EmpresasComponent },
+      { path: 'usuarios', component: UsuariosComponent },
+      { path: 'licencias', component: LicenciasComponent },
+      { path: 'tarifas', component: TarifasComponent },
+      { path: 'reportes', component: ReportsComponent },
+      { path: 'actividad', component: ActivityComponent },
+      { path: 'configuracion', component: SaConfiguracionComponent }
+    ]
+  },
+  { path: '**', redirectTo: '' }
 ];

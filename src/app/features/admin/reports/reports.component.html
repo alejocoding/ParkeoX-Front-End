@@ -1,0 +1,54 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Reportes</h1>
+      <p>Genera reportes en PDF{{ empresa ? ' · ' + empresa : '' }}</p>
+    </div>
+  </div>
+
+  <div class="report-types">
+    <button *ngFor="let r of reportes" class="report-card" [class.active]="tipo === r.id" (click)="tipo = r.id">
+      <i class="fas" [ngClass]="r.icono"></i>
+      <b>{{ r.titulo }}</b>
+      <small>{{ r.descripcion }}</small>
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <label class="field">Desde <input type="date" [(ngModel)]="desde" [max]="hasta"></label>
+    <label class="field">Hasta <input type="date" [(ngModel)]="hasta" [min]="desde"></label>
+    <button class="btn" (click)="descargar()" [disabled]="cargando || generando"><i class="fas" [ngClass]="generando ? 'fa-spinner fa-spin' : 'fa-file-pdf'"></i> {{ generando ? 'Generando...' : 'Descargar PDF' }}</button>
+  </div>
+
+  <div *ngIf="cargando" class="panel empty">Cargando información...</div>
+
+  <ng-container *ngIf="!cargando">
+    <div class="kpis">
+      <div class="kpi" *ngFor="let k of resumen; let i = index" [class.accent]="i === 0">
+        <span>{{ k.etiqueta }}</span><h2>{{ k.valor }}</h2>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Vista previa · {{ def.titulo }}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th *ngFor="let c of tabla.columnas">{{ c }}</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let f of tabla.filas">
+              <td *ngFor="let celda of f">{{ celda }}</td>
+            </tr>
+            <tr *ngIf="!tabla.filas.length"><td [attr.colspan]="tabla.columnas.length" class="empty">Sin registros en el periodo</td></tr>
+          </tbody>
+          <tfoot *ngIf="tabla.pie && tabla.filas.length">
+            <tr><td *ngFor="let p of tabla.pie"><b>{{ p }}</b></td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+
+</div>

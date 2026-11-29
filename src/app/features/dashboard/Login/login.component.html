@@ -36,17 +36,22 @@
       <h2>Iniciar sesión</h2>
       <p class="sub">Ingresa tus credenciales</p>
 
-      <form (ngSubmit)="login()">
+      <form (ngSubmit)="login()" novalidate>
 
         <div class="input-group">
           <i class="fas fa-envelope"></i>
-          <input type="email" placeholder="Correo electrónico" [(ngModel)]="email" name="email">
+          <input type="email" placeholder="Correo electrónico" [(ngModel)]="email" name="email" autocomplete="username" [disabled]="cargando">
         </div>
 
         <div class="input-group">
           <i class="fas fa-lock"></i>
-          <input type="password" placeholder="Contraseña" [(ngModel)]="password" name="password">
+          <input type="{{passwordFieldType}}" placeholder="Contraseña" [(ngModel)]="password" name="password" autocomplete="current-password" [disabled]="cargando">
+          <div class="fix">
+            <i class="{{passwordFieldType === 'password' ? 'fas fa-eye-slash' : 'fas fa-eye'}}" fix (click)="showPassword()"></i>
+          </div>
         </div>
+
+
 
         <div class="options">
           <label>
@@ -56,7 +61,11 @@
 
         </div>
 
-        <button type="submit" (click)="login()" class="btn-primary">Ingresar</button>
+        <p class="form-error" *ngIf="mensajeError" role="alert"><i class="fas fa-circle-exclamation"></i> {{ mensajeError }}</p>
+
+        <button type="submit" class="btn-primary" [disabled]="cargando">
+          {{ cargando ? 'Ingresando...' : 'Ingresar' }}
+        </button>
 
 
         <p class="switch">

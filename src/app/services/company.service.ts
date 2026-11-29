@@ -18,4 +18,13 @@ export class CompanyService {
   updateCompany(nit: string, company: any): Observable<any> {
     return this.http.put<any>(`${this.api}/${nit}`, company);
   }
+
+  // --- SuperAdmin ---
+  getCompanies(): Observable<any[]> {
+    return this.http.get<any[]>(this.api);
+  }
+
+  createCompany(company: any): Observable<any> {
+    return this.http.post<any>(this.api, company);
+  }
 }

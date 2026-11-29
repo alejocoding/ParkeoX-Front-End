@@ -44,7 +44,8 @@
           class="btn-quick-create"
           *ngIf="searchPlate"
           title="Crear ticket con esta placa"
-          (click)="quickCreateFromSearch()">
+          (click)="quickCreateFromSearch()"
+          [disabled]="creando">
           <i class="fa-solid fa-plus"></i>
         </button>
       </div>

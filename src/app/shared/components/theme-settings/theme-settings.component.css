@@ -1,0 +1,170 @@
+* {
+  font-family: 'Poppins', sans-serif;
+  box-sizing: border-box;
+}
+
+h4 {
+  margin: 20px 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+h4:first-child {
+  margin-top: 0;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.mode {
+  text-align: left;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: .2s;
+}
+
+.mode i {
+  font-size: 20px;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.mode small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mode:hover {
+  border-color: var(--primary-300);
+}
+
+.mode.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.swatches {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--border);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform .15s;
+}
+
+.swatch:hover {
+  transform: scale(1.1);
+}
+
+.swatch.active {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.preview {
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pv-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  min-width: 190px;
+}
+
+.pv-card span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pv-card b {
+  display: block;
+  font-size: 22px;
+  margin: 2px 0 8px;
+  color: var(--text);
+}
+
+.pv-bar {
+  height: 6px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.pv-bar span {
+  display: block;
+  width: 65%;
+  height: 100%;
+  background: var(--primary);
+}
+
+.pv-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pv-btn {
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 50px;
+  cursor: default;
+}
+
+.pv-btn.ghost {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--primary-soft-2);
+}
+
+.pv-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.reset {
+  margin-top: 18px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.reset:hover {
+  color: var(--primary);
+}

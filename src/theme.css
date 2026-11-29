@@ -1,0 +1,142 @@
+/* =========================
+   TEMA (claro / oscuro + color de la plataforma)
+   --primary lo define ThemeService; el resto se deriva de él.
+========================= */
+:root {
+  --primary: #7c3aed;
+  --primary-400: color-mix(in srgb, var(--primary) 80%, white);
+  --primary-300: color-mix(in srgb, var(--primary) 50%, white);
+  --primary-600: color-mix(in srgb, var(--primary) 85%, black);
+  --primary-700: color-mix(in srgb, var(--primary) 68%, black);
+  --primary-soft: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  --primary-soft-2: color-mix(in srgb, var(--primary) 22%, var(--surface));
+
+  --bg: #f6f4fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --muted: #64748b;
+  --shadow: rgba(15, 23, 42, .06);
+
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --info: #2563eb;
+  --success-soft: color-mix(in srgb, var(--success) 13%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 13%, var(--surface));
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 13%, var(--surface));
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --bg: #0e1120;
+  --surface: #171a2c;
+  --surface-2: #1e2238;
+  --border: #2b3050;
+  --text: #e6e8f2;
+  --muted: #9aa3bd;
+  --shadow: rgba(0, 0, 0, .35);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --info: #60a5fa;
+  color-scheme: dark;
+}
+
+/* Al imprimir siempre se usan los colores claros */
+@media print {
+  html, html[data-theme='dark'] {
+    --bg: #fff; --surface: #fff; --surface-2: #fff; --border: #ddd; --text: #000; --muted: #555;
+    color-scheme: light;
+  }
+}
+
+/* =========================
+   ALERTAS (SweetAlert2) con el tema activo
+========================= */
+.swal2-popup {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 20px;
+  font-family: 'Poppins', sans-serif;
+}
+.swal2-title, .swal2-html-container { color: var(--text); }
+.swal2-input, .swal2-select, .swal2-textarea {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.swal2-input:focus, .swal2-select:focus, .swal2-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.swal2-radio, .swal2-checkbox { background: transparent; color: var(--text); }
+.swal2-confirm.swal2-styled { background: var(--primary) !important; border-radius: 50px; padding: 10px 26px; }
+.swal2-confirm.swal-danger.swal2-styled { background: var(--danger) !important; }
+.swal2-cancel.swal2-styled { background: var(--surface-2) !important; color: var(--text) !important; border: 1px solid var(--border) !important; border-radius: 50px; padding: 10px 26px; }
+.swal2-validation-message {
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 500;
+  margin: 14px 0 0;
+  text-align: left;
+}
+.swal2-toast { background: var(--surface) !important; color: var(--text) !important; box-shadow: 0 10px 30px var(--shadow) !important; }
+.swal2-toast .swal2-title { color: var(--text); font-size: 14px; }
+.swal2-timer-progress-bar { background: var(--primary) !important; }
+.swal-invalid { border-color: var(--danger) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent) !important; }
+.swal-field { text-align: left; margin: 10px 0 0; }
+.swal-field label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px 4px; }
+.swal-field .swal2-input, .swal-field .swal2-select { margin: 0; width: 100%; box-sizing: border-box; }
+.swal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 560px) { .swal-grid { grid-template-columns: 1fr; } }
+
+/* =========================
+   ÍCONOS: fuentes locales con nombre fijo (precargadas desde index.html)
+   para que aparezcan de inmediato y no parpadeen al navegar.
+========================= */
+@font-face {
+  font-family: 'Font Awesome 6 Free';
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+  src: url('/fonts/fa-solid-900.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Font Awesome 6 Free';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/fa-regular-400.woff2') format('woff2');
+}
+
+/* Los CSS de componente con `* { font-family: Poppins }` pisaban la fuente de los íconos
+   (se veían como cuadros). Se restaura con !important. */
+.fa, .fas, .far, .fa-solid, .fa-regular,
+.fa::before, .fas::before, .far::before, .fa-solid::before, .fa-regular::before {
+  font-family: 'Font Awesome 6 Free' !important;
+}
+.fab, .fa-brands, .fab::before, .fa-brands::before {
+  font-family: 'Font Awesome 6 Brands' !important;
+}
+
+/* Las alertas (SweetAlert2) siempre se ven en claro, sin importar el modo oscuro del panel.
+   Solo conservan el color principal elegido. */
+.swal2-container {
+  --bg: #f6f4fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --muted: #64748b;
+  --shadow: rgba(15, 23, 42, .06);
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --info: #2563eb;
+  color-scheme: light;
+}

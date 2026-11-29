@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterModule } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';
+import { ThemeService } from '../../../../core/services/theme.service';
+import { AlertService } from '../../../../core/services/alert.service';
 import { Role, Roles } from '../../../../core/constants/roles';
 
 interface MenuItem {
@@ -11,13 +13,15 @@ interface MenuItem {
   roles: Role[];
 }
 
+/** Menú de la interfaz del ADMINISTRADOR (cliente). El SuperAdmin tiene su propio panel. */
 const MENU_ITEMS: MenuItem[] = [
-  { label: 'Dashboard', icon: 'fas fa-th-large', route: '/admin/dashboard', roles: [Roles.ADMIN, Roles.SUPERADMIN] },
-  { label: 'Cuentas', icon: 'fas fa-wallet', route: '', roles: [Roles.ADMIN, Roles.SUPERADMIN] },
-  { label: 'Tickets', icon: 'fas fa-credit-card', route: '/admin/tickets', roles: [Roles.ADMIN, Roles.SUPERADMIN] },
-  { label: 'Personal', icon: 'fas fa-bullseye', route: '/admin/personal', roles: [Roles.ADMIN, Roles.SUPERADMIN] },
-  { label: 'Licencia', icon: 'fas fa-id-badge', route: '/admin/licenses', roles: [Roles.ADMIN, Roles.SUPERADMIN] },
-  { label: 'Reportes', icon: 'fas fa-circle-question', route: '', roles: [Roles.ADMIN, Roles.SUPERADMIN] }
+  { label: 'Dashboard', icon: 'fas fa-th-large', route: '/admin/dashboard', roles: [Roles.ADMIN] },
+  { label: 'Cuentas', icon: 'fas fa-wallet', route: '/admin/accounts', roles: [Roles.ADMIN] },
+  { label: 'Tickets', icon: 'fas fa-credit-card', route: '/admin/tickets', roles: [Roles.ADMIN] },
+  { label: 'Personal', icon: 'fas fa-users', route: '/admin/personal', roles: [Roles.ADMIN] },
+  { label: 'Licencia', icon: 'fas fa-id-badge', route: '/admin/licenses', roles: [Roles.ADMIN] },
+  { label: 'Reportes', icon: 'fas fa-file-pdf', route: '/admin/reports', roles: [Roles.ADMIN] },
+  { label: 'Actividad', icon: 'fas fa-clock-rotate-left', route: '/admin/activity', roles: [Roles.ADMIN] }
 ];
 
 @Component({
@@ -29,15 +33,30 @@ const MENU_ITEMS: MenuItem[] = [
 })
 export class SideBarComponent {
 
-  constructor(private authService: AuthService) {}
+  /** En pantallas pequeñas el menú se muestra/oculta desde el layout. */
+  @Input() abierto = false;
+  @Output() cerrar = new EventEmitter<void>();
+
+  constructor(
+    private authService: AuthService,
+    public tema: ThemeService,
+    private alertas: AlertService
+  ) {}
 
   get menuItems(): MenuItem[] {
     const rol = this.authService.getRol();
     return MENU_ITEMS.filter(item => !!rol && item.roles.includes(rol as Role));
   }
 
-  logout() {
-    this.authService.logout();
-  }
+  get nombre(): string { return this.authService.getNombre() ?? 'Usuario'; }
+  get inicial(): string { return this.nombre.charAt(0).toUpperCase(); }
 
+  async logout(): Promise<void> {
+    const ok = await this.alertas.confirmar({
+      titulo: '¿Cerrar sesión?',
+      texto: 'Tendrás que iniciar sesión nuevamente para continuar.',
+      confirmar: 'Cerrar sesión'
+    });
+    if (ok) this.authService.logout();
+  }
 }

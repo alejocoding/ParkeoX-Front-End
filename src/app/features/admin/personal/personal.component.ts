@@ -7,7 +7,7 @@ import { StatusService } from '../../../services/status.service';
 import { CompanyService } from '../../../services/company.service';
 import { PersonalModalComponent } from './personal-modal/personal-modal.component';
 import { PersonalDetailComponent } from './personal-detail/personal-detail.component';
-import Swal from 'sweetalert2';
+import { AlertService } from '../../../core/services/alert.service';
 
 @Component({
   selector: 'app-personal',
@@ -21,6 +21,8 @@ export class PersonalComponent implements OnInit {
   usuarios: any[] = [];
   statusList: any[] = [];
   cargando: boolean = false;
+  /** cédulas con un cambio de estado en curso (evita doble petición). */
+  procesando = new Set<string>();
 
   searchTerm: string = '';
   roleFilter: string = '';
@@ -40,7 +42,8 @@ export class PersonalComponent implements OnInit {
     private usuarioService: UsuarioService,
     private authService: AuthService,
     private statusService: StatusService,
-    private companyService: CompanyService
+    private companyService: CompanyService,
+    private alertas: AlertService
   ) {
     this.nit = this.authService.getcompany() ?? '';
     this.currentEmail = this.authService.getEmail();
@@ -52,12 +55,12 @@ export class PersonalComponent implements OnInit {
         this.companyId = data?.id ?? null;
         this.companyName = data?.name ?? '';
       },
-      error: (err) => console.error('Error al resolver la compañía:', err)
+      error: (err) => this.alertas.error(err, 'No se pudo identificar tu compañía')
     });
 
     this.statusService.getStatus().subscribe({
       next: (data) => this.statusList = data ?? [],
-      error: (err) => console.error('Error al cargar los estados:', err)
+      error: (err) => this.alertas.error(err, 'No se pudieron cargar los estados')
     });
 
     this.loadUsuarios();
@@ -72,8 +75,7 @@ export class PersonalComponent implements OnInit {
       },
       error: (err) => {
         this.cargando = false;
-        console.error('Error al cargar el personal:', err);
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cargar el personal de la compañía' });
+        this.alertas.error(err, 'No se pudo cargar el personal');
       }
     });
   }
@@ -141,13 +143,12 @@ export class PersonalComponent implements OnInit {
     this.loadUsuarios();
   }
 
-  toggleEstado(usuario: any): void {
+  async toggleEstado(usuario: any): Promise<void> {
+    const key = String(usuario.cedula);
+    if (this.procesando.has(key)) return;
+
     if (this.isCurrentUser(usuario)) {
-      Swal.fire({
-        icon: 'info',
-        title: 'Acción no permitida',
-        text: 'No puedes desactivar tu propia cuenta.'
-      });
+      this.alertas.aviso('Acción no permitida', 'No puedes desactivar tu propia cuenta.');
       return;
     }
 
@@ -158,46 +159,31 @@ export class PersonalComponent implements OnInit {
     );
 
     if (!nuevoEstado) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: 'No se encontró un estado válido para aplicar. Verifica la configuración de estados.'
-      });
+      this.alertas.aviso('Estado no disponible', 'No se encontró un estado válido para aplicar. Actualiza la página e intenta de nuevo.');
       return;
     }
 
-    Swal.fire({
-      icon: 'warning',
-      title: activar ? '¿Activar usuario?' : '¿Desactivar usuario?',
-      text: activar
+    const ok = await this.alertas.confirmar({
+      titulo: activar ? '¿Activar usuario?' : '¿Desactivar usuario?',
+      texto: activar
         ? `${usuario.name} podrá volver a iniciar sesión en el sistema.`
         : `${usuario.name} no podrá iniciar sesión mientras esté inactivo.`,
-      showCancelButton: true,
-      confirmButtonText: activar ? 'Activar' : 'Desactivar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: activar ? '#16a34a' : '#dc2626'
-    }).then((result) => {
-      if (!result.isConfirmed) return;
+      confirmar: activar ? 'Activar' : 'Desactivar',
+      peligro: !activar
+    });
+    if (!ok) return;
 
-      this.usuarioService.updateUsuario(usuario.cedula, { status: nuevoEstado.id }).subscribe({
-        next: () => {
-          Swal.fire({
-            icon: 'success',
-            title: activar ? 'Usuario activado' : 'Usuario desactivado',
-            timer: 2000,
-            showConfirmButton: false
-          });
-          this.loadUsuarios();
-        },
-        error: (err) => {
-          const msg = err.status === 403
-            ? 'Sin permisos para actualizar. Verifica que tu sesión esté activa.'
-            : err.status === 404
-            ? 'Usuario no encontrado en el servidor.'
-            : 'No se pudo actualizar el estado del usuario. Intenta de nuevo.';
-          Swal.fire({ icon: 'error', title: `Error ${err.status ?? ''}`, text: msg });
-        }
-      });
+    this.procesando.add(key);
+    this.usuarioService.updateUsuario(usuario.cedula, { status: nuevoEstado.id }).subscribe({
+      next: () => {
+        this.procesando.delete(key);
+        this.alertas.exito(activar ? 'Usuario activado' : 'Usuario desactivado');
+        this.loadUsuarios();
+      },
+      error: (err) => {
+        this.procesando.delete(key);
+        this.alertas.error(err, 'No se pudo actualizar el estado del usuario');
+      }
     });
   }
 }

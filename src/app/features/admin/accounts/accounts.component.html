@@ -1,0 +1,120 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Cuentas</h1>
+      <p>Ventas realizadas y arqueo de caja{{ empresa ? ' · ' + empresa : '' }}</p>
+    </div>
+    <button class="btn ghost" (click)="recargar()"><i class="fas fa-rotate"></i> Actualizar</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab" [class.active]="vista === 'ventas'" (click)="vista = 'ventas'"><i class="fas fa-receipt"></i> Ventas</button>
+    <button class="tab" [class.active]="vista === 'arqueo'" (click)="vista = 'arqueo'"><i class="fas fa-calculator"></i> Arqueo de caja</button>
+  </div>
+
+  <div *ngIf="cargando" class="panel empty">Cargando información...</div>
+
+  <!-- ================= VENTAS ================= -->
+  <ng-container *ngIf="!cargando && vista === 'ventas'">
+
+    <div class="toolbar">
+      <label class="field">Desde <input type="date" [(ngModel)]="desde"></label>
+      <label class="field">Hasta <input type="date" [(ngModel)]="hasta"></label>
+      <label class="field">Buscar <input type="text" placeholder="Placa o cajero" [(ngModel)]="busqueda"></label>
+      <button class="btn" (click)="exportarVentas()" [disabled]="!filtradas.length"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi accent"><span>Total vendido</span><h2>{{ ventas.moneda(totalVentas) }}</h2></div>
+      <div class="kpi"><span>Tickets cobrados</span><h2>{{ filtradas.length }}</h2></div>
+      <div class="kpi"><span>Promedio por ticket</span><h2>{{ ventas.moneda(promedio) }}</h2></div>
+      <div class="kpi"><span>Efectivo</span><h2>{{ ventas.moneda(metodoTotal('Efectivo')) }}</h2></div>
+      <div class="kpi"><span>Tarjeta</span><h2>{{ ventas.moneda(metodoTotal('Tarjeta')) }}</h2></div>
+      <div class="kpi"><span>Nequi</span><h2>{{ ventas.moneda(metodoTotal('Nequi')) }}</h2></div>
+    </div>
+
+    <div class="panel">
+      <h3>Detalle de ventas</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Placa</th><th>Tipo</th><th>Fecha</th><th>Método</th><th>Cobró</th><th class="num">Total</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let v of filtradas">
+              <td>{{ v.id }}</td>
+              <td><b>{{ v.placa }}</b></td>
+              <td>{{ v.tipoVehiculo }}</td>
+              <td>{{ v.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td><span class="badge">{{ v.metodoPago }}</span></td>
+              <td>{{ v.cobradoPor }}</td>
+              <td class="num">{{ ventas.moneda(v.total) }}</td>
+            </tr>
+            <tr *ngIf="!filtradas.length"><td colspan="7" class="empty">No hay ventas en este periodo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ================= ARQUEO ================= -->
+  <ng-container *ngIf="!cargando && vista === 'arqueo'">
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Nuevo arqueo</h3>
+        <div class="toolbar">
+          <label class="field">Fecha <input type="date" [(ngModel)]="fechaArqueo" [max]="ventas.hoyISO()"></label>
+          <label class="field">Base inicial <input type="number" min="0" max="100000000" [(ngModel)]="baseInicial"></label>
+          <label class="field">Efectivo contado <input type="number" min="0" [(ngModel)]="efectivoContado" placeholder="0"></label>
+        </div>
+        <label class="field">Observaciones
+          <textarea rows="3" maxlength="300" [(ngModel)]="observaciones" placeholder="Novedades, billetes falsos, gastos..."></textarea>
+        </label>
+        <br>
+        <button class="btn" (click)="guardarArqueo()" [disabled]="generando"><i class="fas fa-file-pdf"></i> Registrar arqueo y generar PDF</button>
+      </div>
+
+      <div class="panel">
+        <h3>Conciliación</h3>
+        <table>
+          <tbody>
+            <tr><td>Base inicial</td><td class="num">{{ ventas.moneda(baseInicial || 0) }}</td></tr>
+            <tr><td>Ventas en efectivo ({{ ventasArqueo.length }} tickets en el día)</td><td class="num">{{ ventas.moneda(efectivoSistema) }}</td></tr>
+            <tr><td><b>Esperado en caja</b></td><td class="num"><b>{{ ventas.moneda(esperadoEnCaja) }}</b></td></tr>
+            <tr><td>Efectivo contado</td><td class="num">{{ efectivoContado === null ? '—' : ventas.moneda(efectivoContado) }}</td></tr>
+            <tr>
+              <td><b>Diferencia</b></td>
+              <td class="num"><span class="badge" [ngClass]="estadoDiferencia">{{ textoDiferencia }}{{ efectivoContado !== null && diferencia !== 0 ? ': ' + ventas.moneda(diferencia > 0 ? diferencia : -diferencia) : '' }}</span></td>
+            </tr>
+            <tr><td style="color:#8b8b9f">Tarjeta / Nequi (no ingresa a caja)</td><td class="num" style="color:#8b8b9f">{{ ventas.moneda(otrosMedios) }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Historial de arqueos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Responsable</th><th class="num">Esperado</th><th class="num">Contado</th><th class="num">Diferencia</th><th></th></tr></thead>
+          <tbody>
+            <tr *ngFor="let a of historial">
+              <td>{{ a.fecha }}</td>
+              <td>{{ a.responsable }}</td>
+              <td class="num">{{ ventas.moneda(a.esperado) }}</td>
+              <td class="num">{{ ventas.moneda(a.contado) }}</td>
+              <td class="num"><span class="badge" [ngClass]="a.diferencia === 0 ? 'ok' : a.diferencia > 0 ? 'warn' : 'bad'">{{ ventas.moneda(a.diferencia) }}</span></td>
+              <td class="num"><button class="btn ghost" (click)="pdfArqueo(a)"><i class="fas fa-download"></i> PDF</button></td>
+            </tr>
+            <tr *ngIf="!historial.length"><td colspan="6" class="empty">Aún no hay arqueos registrados</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+
+</div>
