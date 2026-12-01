@@ -3,9 +3,9 @@
 ========================= */
 
 .tickets-page {
-  padding: 20px;
-  background: var(--bg);
-  min-height: 100vh;
+  padding: 6px 30px 30px;
+  background: transparent;
+  
   color: var(--text);
   font-family: 'Poppins', sans-serif;
 }
@@ -22,7 +22,7 @@
 .tickets-header h1 {
   font-size: 30px;
   margin: 0;
-  color: var(--text);
+  color: var(--heading);
 }
 
 .tickets-header p {
@@ -44,7 +44,7 @@
   gap: 10px;
   padding: 12px 22px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--muted);
   font-weight: 700;
@@ -60,9 +60,10 @@
 }
 
 .tab-btn.active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--gradient-hero);
+  border-color: transparent;
   color: white;
+  box-shadow: var(--shadow-primary);
 }
 
 /* FILTERS PANEL */
@@ -76,9 +77,9 @@
 
 .filter-box {
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 18px 20px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--border);
 }
 
@@ -124,7 +125,7 @@
   background: var(--surface-2);
   border: 2px solid var(--border);
   height: 60px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   color: var(--text);
   font-size: 26px;
   text-align: center;
@@ -145,7 +146,7 @@
   width: 50px;
   height: 50px;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: #22c55e;
   color: white;
   font-size: 16px;
@@ -172,9 +173,9 @@
   gap: 14px;
   background: var(--surface);
   border: 2px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 16px 26px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-card);
   cursor: pointer;
   transition: .2s;
   font-family: inherit;
@@ -231,9 +232,9 @@
 
 .table-container {
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--border);
 }
 
@@ -303,7 +304,7 @@ tbody tr.selected .plate {
   display: block;
   font-size: 36px;
   margin-bottom: 12px;
-  color: #cbd5e1;
+  color: var(--primary-300);
 }
 
 /* RESPONSIVE */
@@ -345,4 +346,8 @@ tbody tr.selected .plate {
     overflow-x: auto;
   }
 
+}
+
+@media (max-width: 768px) {
+  .tickets-page { padding: 4px 16px 20px; }
 }

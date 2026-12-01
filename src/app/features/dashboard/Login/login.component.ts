@@ -12,7 +12,7 @@ import * as V from '../../../core/utils/validators';
   imports: [CommonModule, FormsModule, RouterModule],
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  styleUrl: '../../../shared/styles/auth-form.css'
 })
 export class LoginComponent {
 

@@ -14,7 +14,7 @@
       <p>Administra los usuarios y administradores de tu compañía</p>
     </div>
 
-    <button class="btn-create" (click)="openCreateModal()">
+    <button class="btn-create" *siPermiso="P.PERSONAL_CREAR" (click)="openCreateModal()">
       <i class="fa-solid fa-user-plus"></i>
       Nuevo integrante
     </button>
@@ -103,6 +103,7 @@
 
           <td class="actions">
 
+            <ng-container *siPermiso="P.PERSONAL_EDITAR">
             <button class="btn-action edit" title="Editar" (click)="openEditModal(usuario)">
               <i class="fa-solid fa-pen"></i>
             </button>
@@ -116,6 +117,7 @@
               (click)="toggleEstado(usuario)">
               <i class="fa-solid" [class.fa-user-check]="esInactivo(usuario.status)" [class.fa-user-slash]="!esInactivo(usuario.status)"></i>
             </button>
+            </ng-container>
 
           </td>
 

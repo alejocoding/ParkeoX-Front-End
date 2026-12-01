@@ -7,7 +7,7 @@ import { RouterModule } from '@angular/router';
   imports: [FormsModule, RouterModule],
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrl: '../Login/login.component.css'
+  styleUrl: '../../../shared/styles/auth-form.css'
 })
 export class RegisterComponent {
 
@@ -16,6 +16,7 @@ export class RegisterComponent {
   telefono: string = '';
   email: string = '';
   password: string = '';
+  verClave = false;
 
   register() {
     console.log('Register:', this.name, this.email, this.password);

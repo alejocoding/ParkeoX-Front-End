@@ -14,7 +14,7 @@ import { AlertService } from '../../../core/services/alert.service';
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './sa-dashboard.component.html',
-  styleUrls: ['../../admin/shared/admin-page.css', './sa-dashboard.component.css']
+  styleUrls: ['../shared/admin-page.css', './sa-dashboard.component.css']
 })
 export class SaDashboardComponent implements OnInit {
 

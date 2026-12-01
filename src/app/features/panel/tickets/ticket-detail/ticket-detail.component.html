@@ -51,7 +51,7 @@
       </div>
 
       <div class="action-buttons">
-        <button class="btn-close-ticket" (click)="closeTicket()" [disabled]="cerrando">
+        <button class="btn-close-ticket" *siPermiso="P.TICKETS_COBRAR" (click)="closeTicket()" [disabled]="cerrando">
           <i class="fa-solid fa-lock"></i>
           Cerrar Ticket
         </button>

@@ -32,7 +32,7 @@
   <div class="filters-panel">
 
     <div class="filter-box search-box">
-      <label>BUSCAR / CREAR PLACA</label>
+      <label>{{ puedeCrear ? 'BUSCAR / CREAR PLACA' : 'BUSCAR PLACA' }}</label>
       <div class="input-with-action">
         <input
           type="text"
@@ -42,7 +42,7 @@
           maxlength="7" />
         <button
           class="btn-quick-create"
-          *ngIf="searchPlate"
+          *ngIf="searchPlate && puedeCrear"
           title="Crear ticket con esta placa"
           (click)="quickCreateFromSearch()"
           [disabled]="creando">

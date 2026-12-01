@@ -1,4 +1,4 @@
-.crown { font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary); padding: 4px 12px; border-radius: 20px; vertical-align: middle; margin-left: 8px; }
+.crown { font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary); padding: 4px 12px; border-radius: var(--radius-lg); vertical-align: middle; margin-left: 8px; }
 .kpi h2 small { font-size: 14px; opacity: .7; font-weight: 400; }
 .kpi-bad { border-color: var(--danger); }
 .kpi-bad h2 { color: var(--danger); }
@@ -9,7 +9,7 @@
 .hint i { color: var(--warning); }
 .link { display: inline-block; margin-top: 14px; color: var(--primary); text-decoration: none; font-weight: 500; }
 .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-.quick-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 4px; transition: .2s; }
+.quick-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 4px; transition: .2s; }
 .quick-card i { color: var(--primary); font-size: 22px; margin-bottom: 6px; }
 .quick-card small { color: var(--muted); }
 .quick-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 10px 24px var(--shadow); }

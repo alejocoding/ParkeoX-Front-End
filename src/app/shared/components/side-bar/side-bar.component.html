@@ -1,51 +1,60 @@
 <!-- SIDEBAR -->
 <aside class="sidebar" [class.open]="abierto">
 
-  <!-- LOGO -->
   <div>
-
+    <!-- LOGO -->
     <div class="logo">
-      <div class="logo-icon">OX</div>
-      <span>PARKEOX</span>
+      <div class="logo-icon">P</div>
+      <div class="logo-text">
+        <span>Parkeo<b>X</b></span>
+        <small>{{ config.subtitulo }}</small>
+      </div>
     </div>
 
     <!-- MENU -->
     <nav class="menu">
+      <ng-container *ngFor="let item of config.menu; trackBy: trackLabel">
 
-      <a *ngFor="let item of menuItems" [routerLink]="item.route" routerLinkActive="active" class="menu-item" (click)="cerrar.emit()">
-        <i [class]="item.icon"></i>
-        <span>{{ item.label }}</span>
-      </a>
+        <!-- Ítem simple -->
+        <a *ngIf="!item.children" [routerLink]="item.route" [queryParams]="item.queryParams"
+           routerLinkActive="active" class="menu-item" (click)="cerrar.emit()">
+          <i [class]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
 
+        <!-- Grupo con submenú -->
+        <div *ngIf="item.children" class="group" [class.open]="estaAbierto(item)" [class.has-active]="grupoActivo(item)">
+          <button type="button" class="menu-item group-toggle" (click)="alternar(item)" [attr.aria-expanded]="estaAbierto(item)">
+            <i [class]="item.icon"></i>
+            <span>{{ item.label }}</span>
+            <i class="fas fa-chevron-down caret"></i>
+          </button>
+
+          <div class="submenu" [attr.aria-hidden]="!estaAbierto(item)">
+            <div class="submenu-inner">
+              <a *ngFor="let hijo of item.children; trackBy: trackLabel" class="sub-item"
+                 [routerLink]="hijo.route" [queryParams]="hijo.queryParams"
+                 routerLinkActive="active" [routerLinkActiveOptions]="opcionesActivo"
+                 [attr.tabindex]="estaAbierto(item) ? 0 : -1" (click)="cerrar.emit()">
+                <i [class]="hijo.icon"></i>
+                <span>{{ hijo.label }}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </ng-container>
     </nav>
   </div>
 
-  <!-- BOTTOM -->
-  <div class="sidebar-bottom">
-
-    <div class="user-chip">
-      <div class="avatar">{{ inicial }}</div>
-      <div>
-        <b>{{ nombre }}</b>
-        <small>Administrador</small>
-      </div>
-    </div>
-
-    <a class="menu-item" (click)="tema.alternar()" role="button" tabindex="0" (keydown.enter)="tema.alternar()">
-      <i class="fas" [ngClass]="tema.oscuro ? 'fa-sun' : 'fa-moon'"></i>
-      <span>{{ tema.oscuro ? 'Modo claro' : 'Modo oscuro' }}</span>
-    </a>
-
-    <a routerLink="/admin/settings" routerLinkActive="active" class="menu-item" (click)="cerrar.emit()">
-      <i class="fas fa-cog"></i>
-      <span>Configuración</span>
-    </a>
-
-    <a (click)="logout()" class="menu-item" role="button" tabindex="0" (keydown.enter)="logout()">
-      <i class="fas fa-right-from-bracket"></i>
-      <span>Cerrar sesión</span>
-    </a>
-
+  <!-- TARJETA DEL USUARIO -->
+  <div class="user-card">
+    <div class="avatar">{{ iniciales }}</div>
+    <b>{{ nombre }}</b>
+    <small>{{ config.rol }}</small>
+    <button type="button" class="logout" (click)="logout()">
+      <i class="fas fa-right-from-bracket"></i> Cerrar sesión
+    </button>
   </div>
 
 </aside>

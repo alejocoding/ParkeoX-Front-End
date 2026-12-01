@@ -3,9 +3,9 @@
 ========================= */
 
 .personal-page {
-  padding: 20px;
-  background: var(--bg);
-  min-height: 100vh;
+  padding: 6px 30px 30px;
+  background: transparent;
+  
   color: var(--text);
   font-family: 'Poppins', sans-serif;
 }
@@ -24,7 +24,7 @@
 .personal-header h1 {
   font-size: 30px;
   margin: 0;
-  color: var(--text);
+  color: var(--heading);
 }
 
 .personal-header p {
@@ -35,7 +35,7 @@
 /* BUTTON */
 
 .btn-create {
-  background: var(--primary);
+  background: var(--gradient-hero);
   border: none;
   color: white;
   padding: 14px 22px;
@@ -65,9 +65,9 @@
 .filter-box,
 .total-box {
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 18px 20px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--border);
 }
 
@@ -138,9 +138,9 @@
 
 .table-container {
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--border);
 }
 
@@ -211,8 +211,8 @@ tbody tr:hover {
 }
 
 .role-user {
-  background: rgba(37, 99, 235, 0.12);
-  color: #2563eb;
+  background: var(--info-soft);
+  color: var(--info);
 }
 
 /* STATUS */
@@ -226,13 +226,13 @@ tbody tr:hover {
 }
 
 .active {
-  background: rgba(34, 197, 94, 0.12);
-  color: #16a34a;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .inactive {
-  background: rgba(239, 68, 68, 0.12);
-  color: #dc2626;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 /* ACTIONS */
@@ -248,7 +248,7 @@ tbody tr:hover {
   border: none;
   border-radius: 10px;
   background: var(--info-soft);
-  color: #2563eb;
+  color: var(--info);
   cursor: pointer;
   transition: .2s;
 }
@@ -269,21 +269,21 @@ tbody tr:hover {
 
 .toggle.deactivate {
   background: var(--danger-soft);
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .toggle.deactivate:hover:not(:disabled) {
-  background: #dc2626;
+  background: var(--danger);
   color: white;
 }
 
 .toggle.activate {
   background: var(--success-soft);
-  color: #16a34a;
+  color: var(--success);
 }
 
 .toggle.activate:hover:not(:disabled) {
-  background: #16a34a;
+  background: var(--success);
   color: white;
 }
 
@@ -305,7 +305,7 @@ tbody tr:hover {
   display: block;
   font-size: 36px;
   margin-bottom: 12px;
-  color: #cbd5e1;
+  color: var(--primary-300);
 }
 
 /* RESPONSIVE */
@@ -337,4 +337,8 @@ tbody tr:hover {
     overflow-x: auto;
   }
 
+}
+
+@media (max-width: 768px) {
+  .personal-page { padding: 4px 16px 20px; }
 }

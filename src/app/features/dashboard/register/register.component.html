@@ -1,76 +1,54 @@
+<span class="chip"><i class="fas fa-user-plus" aria-hidden="true"></i> Nueva cuenta</span>
+<h1 class="titulo">Crear cuenta</h1>
+<p class="sub">Completa tus datos para comenzar</p>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"><section class="auth">
+<form (ngSubmit)="register()">
 
-  <div class="auth-container">
-
-    <!-- IZQUIERDA (DISEÑO IGUAL) -->
-    <div class="auth-left">
-      <a href="/"><h1 class="logo">Parke<span>OX</span></h1></a>
-
-      <p class="tag">CREA TU CUENTA</p>
-
-      <h2>
-        Empieza a gestionar tu parqueadero
-        <span>hoy mismo.</span>
-      </h2>
-
-      <p class="desc">
-        Únete a usuarios que ya optimizan su parqueadero con tecnología inteligente.
-      </p>
-
-      <div class="icons">
-        <img src="assets/img/carro.png" width="50px" alt="">
-        <img src="assets/img/barras.png" width="50px" alt="">
-        <img src="assets/img/verdadero.png" width="50px" alt="">
-      </div>
-
-      <img src="assets/img/hombrePC.png" class="hero-img">
-    </div>
-
-    <!-- DERECHA (FORMULARIO) -->
-    <div class="auth-right">
-
-      <h2>Crear cuenta</h2>
-      <p class="sub">Completa tus datos</p>
-
-      <form (ngSubmit)="register()">
-
-        <div class="input-group">
-          <i class="fas fa-id-card"></i>
-          <input type="text" [(ngModel)]="cedula" name="cedula" placeholder="Cédula" required>
-        </div>
-
-        <div class="input-group">
-          <i class="fas fa-user"></i>
-          <input type="text" [(ngModel)]="name" name="name" placeholder="Nombre completo" required>
-        </div>
-
-        <div class="input-group">
-          <i class="fas fa-phone"></i>
-          <input type="text" [(ngModel)]="telefono" name="telefono" placeholder="Teléfono" required>
-        </div>
-
-        <div class="input-group">
-          <i class="fas fa-envelope"></i>
-          <input type="email" [(ngModel)]="email" name="email" placeholder="Correo electrónico" required>
-        </div>
-
-        <div class="input-group">
-          <i class="fas fa-lock"></i>
-          <input type="password" [(ngModel)]="password" name="password" placeholder="Contraseña" required>
-        </div>
-
-        <button class="btn-primary">Crear cuenta</button>
-
-        <p class="switch">
-          ¿Ya tienes cuenta?
-          <a routerLink="/login">Inicia sesión</a>
-        </p>
-
-      </form>
-
-    </div>
-
+  <div class="fila">
+    <label class="campo" style="--i: 0">
+      <i class="fas fa-id-card icono" aria-hidden="true"></i>
+      <input type="text" [(ngModel)]="cedula" name="cedula" placeholder="Cédula" aria-label="Cédula"
+             inputmode="numeric" required>
+    </label>
+    <label class="campo" style="--i: 1">
+      <i class="fas fa-phone icono" aria-hidden="true"></i>
+      <input type="tel" [(ngModel)]="telefono" name="telefono" placeholder="Teléfono" aria-label="Teléfono"
+             autocomplete="tel" required>
+    </label>
   </div>
 
-</section>
+  <label class="campo" style="--i: 2">
+    <i class="fas fa-user icono" aria-hidden="true"></i>
+    <input type="text" [(ngModel)]="name" name="name" placeholder="Nombre completo" aria-label="Nombre completo"
+           autocomplete="name" required>
+  </label>
+
+  <label class="campo" style="--i: 3">
+    <i class="fas fa-envelope icono" aria-hidden="true"></i>
+    <input type="email" [(ngModel)]="email" name="email" placeholder="Correo electrónico" aria-label="Correo electrónico"
+           autocomplete="email" required>
+  </label>
+
+  <label class="campo con-ojo" style="--i: 4">
+    <i class="fas fa-lock icono" aria-hidden="true"></i>
+    <input [type]="verClave ? 'text' : 'password'" [(ngModel)]="password" name="password" placeholder="Contraseña"
+           aria-label="Contraseña" autocomplete="new-password" required>
+    <button type="button" class="ojo" (click)="verClave = !verClave"
+            [attr.aria-label]="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+      <i class="fas" [class.fa-eye]="verClave" [class.fa-eye-slash]="!verClave" aria-hidden="true"></i>
+    </button>
+  </label>
+
+  <div class="accion">
+    <button type="submit" class="btn-principal">
+      <i class="fas fa-user-plus icono-btn" aria-hidden="true"></i> Crear cuenta
+    </button>
+    <span class="destellos" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+
+  <p class="cambio">
+    ¿Ya tienes una cuenta?
+    <a routerLink="/login" class="enlace">Inicia sesión <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+  </p>
+
+</form>

@@ -64,7 +64,7 @@
 
       <button
         class="btn-renew"
-        *ngIf="mostrarSolicitarRenovacion"
+        *ngIf="mostrarSolicitarRenovacion && puedeRenovar"
         [disabled]="solicitando"
         (click)="solicitarRenovacion()">
         <i class="fa-solid fa-rotate"></i>

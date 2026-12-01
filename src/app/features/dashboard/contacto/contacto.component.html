@@ -1,93 +1,165 @@
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<div #raiz class="contacto">
 
-<!-- HERO -->
-<section class="contact-hero">
-  <span class="contact-tag">CONTÁCTANOS</span>
-  <h1>Hablemos de tu proyecto</h1>
-  <p>¿Tienes una idea o necesitas un sistema a medida? Escríbeme y lo hacemos realidad.</p>
-</section>
+<!-- =====================================================
+     HERO
+====================================================== -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
 
-<!-- CONTACTO -->
-<section class="contact">
-  <div class="contact-container">
+  <div class="hero-grid">
+    <div class="hero-texto">
+      <span class="pill entra" style="--d: .1s"><i class="fas fa-paper-plane" aria-hidden="true"></i> Contacto</span>
 
-    <!-- LADO IZQUIERDO -->
-    <div class="contact-info">
+      <h1>
+        <span class="entra" style="--d: .25s">Estamos aquí</span>
+        <span class="entra" style="--d: .38s">para <span class="degradado subrayado">ayudarte</span></span>
+      </h1>
 
-      <h2>Trabajemos juntos <span class="wave">🚀</span></h2>
-      <p>
-        Desarrollo soluciones modernas enfocadas en eficiencia y experiencia de usuario.
-        Si necesitas un sistema de parqueadero o software personalizado, estoy listo para ayudarte.
+      <p class="entra" style="--d: .55s">
+        ¿Tienes alguna duda, sugerencia o necesitas soporte?<br class="solo-escritorio">
+        Nuestro equipo está listo para brindarte la mejor asistencia.
       </p>
 
-      <div class="info-list">
+      <ul class="garantias entra" style="--d: .7s">
+        <li><i class="fas fa-bolt" aria-hidden="true"></i> Respuesta rápida</li>
+        <li><i class="fas fa-headset" aria-hidden="true"></i> Soporte 24/7</li>
+        <li><i class="fas fa-shield-halved" aria-hidden="true"></i> Atención confiable</li>
+      </ul>
+    </div>
 
-        <div class="info-item">
-          <div class="info-icon"><i class="fas fa-user"></i></div>
-          <div class="info-text">
-            <span class="info-label">Nombre</span>
-            <span class="info-value">Alejandro Velandia Machado</span>
-          </div>
-        </div>
-
-        <div class="info-item">
-          <div class="info-icon"><i class="fas fa-envelope"></i></div>
-          <div class="info-text">
-            <span class="info-label">Correo</span>
-            <span class="info-value">alejoreyvm&#64;gmail.com</span>
-          </div>
-        </div>
-
-        <div class="info-item">
-          <div class="info-icon"><i class="fas fa-phone"></i></div>
-          <div class="info-text">
-            <span class="info-label">Teléfono</span>
-            <span class="info-value">+57 314 282 2521</span>
-          </div>
-        </div>
-
+    <div class="hero-robot entra-derecha" style="--d: .35s">
+      <div class="burbuja" aria-hidden="true">
+        <span>¡Escríbenos!</span>
+        <span>Estamos para ti</span>
       </div>
+      <img src="assets/img/landing/robot-contacto.webp" width="390" height="352"
+           alt="Mascota de ParkeoX señalando el formulario de contacto">
+    </div>
+  </div>
 
-      <!-- IMAGEN -->
-      <div class="image-container">
-        <img
-          src="https://www.elcarrocolombiano.com/wp-content/uploads/2024/05/20240506Parqueaderoautomatizado02.jpg"
-          alt="Sistema parqueadero">
-      </div>
+  <svg class="ola" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 60 C 320 0 620 10 900 45 C 1140 75 1300 60 1440 30 L1440 90 L0 90 Z" />
+  </svg>
+</section>
 
+<!-- =====================================================
+     DATOS + FORMULARIO
+====================================================== -->
+<section class="cuerpo">
+  <div class="cuerpo-grid">
+
+    <!-- DATOS DE CONTACTO -->
+    <div class="columna">
+      <article class="tarjeta reveal reveal-izq">
+        <header class="tarjeta-cabecera">
+          <span class="cabecera-icono"><i class="fas fa-envelope-open-text" aria-hidden="true"></i></span>
+          <div>
+            <h2>Nuestros datos de contacto</h2>
+            <p>También puedes comunicarte con nosotros por estos medios.</p>
+          </div>
+        </header>
+
+        <div class="datos">
+          @for (d of datos; track d.titulo; let i = $index) {
+            @if (d.enlace) {
+              <a class="dato" [href]="d.enlace" [attr.target]="d.externo ? '_blank' : null"
+                 [attr.rel]="d.externo ? 'noopener noreferrer' : null" [style.--i]="i">
+                <span class="dato-icono"><i [class]="d.icon" aria-hidden="true"></i></span>
+                <span class="dato-texto"><b>{{ d.titulo }}</b><small>{{ d.valor }}</small></span>
+                <span class="dato-flecha"><i class="fas" [class.fa-location-arrow]="d.externo" [class.fa-arrow-right]="!d.externo" aria-hidden="true"></i></span>
+              </a>
+            } @else {
+              <div class="dato" [style.--i]="i">
+                <span class="dato-icono"><i [class]="d.icon" aria-hidden="true"></i></span>
+                <span class="dato-texto"><b>{{ d.titulo }}</b><small>{{ d.valor }}</small></span>
+              </div>
+            }
+          }
+        </div>
+      </article>
+
+      <article class="redes reveal reveal-izq" style="--delay: .15s">
+        <span class="redes-icono"><i class="fas fa-camera" aria-hidden="true"></i></span>
+        <div>
+          <h3>Síguenos en nuestras redes</h3>
+          <p>Mantente al tanto de nuestras novedades y actualizaciones.</p>
+          <div class="redes-lista">
+            @for (r of redes; track r.nombre) {
+              <a [href]="r.url" [class]="'red ' + r.clase" [attr.aria-label]="r.nombre" [title]="r.nombre"
+                 target="_blank" rel="noopener noreferrer">
+                <i [class]="r.icon" aria-hidden="true"></i>
+              </a>
+            }
+          </div>
+        </div>
+        <svg class="redes-ola" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 120 C 90 120 120 20 210 30 C 260 35 280 60 300 50 L300 120 Z" />
+        </svg>
+      </article>
     </div>
 
     <!-- FORMULARIO -->
-    <div class="contact-form">
+    <article class="tarjeta formulario reveal reveal-der">
+      <header class="tarjeta-cabecera">
+        <span class="cabecera-icono"><i class="fas fa-envelope" aria-hidden="true"></i></span>
+        <div>
+          <h2>Envíanos un mensaje</h2>
+          <p>Cuéntanos qué necesitas y te responderemos lo antes posible.</p>
+        </div>
+      </header>
 
-      <h2>Envíame un mensaje</h2>
-      <p class="form-subtitle">Cuéntame qué necesitas y te responderé lo antes posible.</p>
-
-      <form>
-
-        <div class="input-group">
-          <input type="text" name="name" required>
-          <label>Nombre</label>
+      <form (ngSubmit)="enviar()" novalidate>
+        <div class="fila-campos">
+          <label class="campo">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <input type="text" name="nombre" placeholder="Nombre completo" autocomplete="name"
+                   [(ngModel)]="nombre" aria-label="Nombre completo">
+          </label>
+          <label class="campo">
+            <i class="fas fa-envelope" aria-hidden="true"></i>
+            <input type="email" name="correo" placeholder="Correo electrónico" autocomplete="email"
+                   [(ngModel)]="correo" aria-label="Correo electrónico">
+          </label>
         </div>
 
-        <div class="input-group">
-          <input type="email" name="email" required>
-          <label>Correo</label>
-        </div>
+        <label class="campo campo-select">
+          <i class="fas fa-table-cells-large" aria-hidden="true"></i>
+          <select name="servicio" [(ngModel)]="servicio" [class.vacio]="!servicio" aria-label="Servicio">
+            <option value="" disabled>Selecciona un servicio</option>
+            @for (s of servicios; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+          <i class="fas fa-chevron-down flecha-select" aria-hidden="true"></i>
+        </label>
 
-        <div class="input-group">
-          <textarea name="message" rows="4" required></textarea>
-          <label>Mensaje</label>
-        </div>
+        <label class="campo campo-area">
+          <i class="far fa-comment-dots" aria-hidden="true"></i>
+          <textarea name="mensaje" rows="5" placeholder="Tu mensaje..." [(ngModel)]="mensaje"
+                    aria-label="Tu mensaje" maxlength="2000"></textarea>
+        </label>
 
-        <button type="submit" class="btn-primary">
-          <i class="fas fa-paper-plane"></i>
-          Enviar mensaje
+        @if (error) {
+          <p class="error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>
+        }
+
+        <button type="submit" class="btn-enviar" [disabled]="enviando">
+          <span class="btn-centro">
+            <i class="fas fa-paper-plane avion" aria-hidden="true"></i>
+            {{ enviando ? 'Abriendo tu correo...' : 'Enviar mensaje' }}
+          </span>
+          <i class="fas fa-arrow-right flecha" aria-hidden="true"></i>
         </button>
-
       </form>
-
-    </div>
-
+    </article>
   </div>
+
+  <ul class="confianza reveal">
+    <li><i class="fas fa-shield-halved" aria-hidden="true"></i> Tu información está segura</li>
+    <li><i class="fas fa-bolt" aria-hidden="true"></i> Soporte oportuno</li>
+    <li><i class="fas fa-handshake" aria-hidden="true"></i> Compromiso con tu proyecto</li>
+  </ul>
 </section>
+
+</div>

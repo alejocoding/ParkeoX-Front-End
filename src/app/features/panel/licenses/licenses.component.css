@@ -1,9 +1,9 @@
 /* PAGE */
 
 .licenses-page {
-  padding: 20px;
-  background: var(--bg);
-  min-height: 100vh;
+  padding: 6px 30px 30px;
+  background: transparent;
+  
   color: var(--text);
   font-family: 'Poppins', sans-serif;
 }
@@ -17,7 +17,7 @@
 .licenses-header h1 {
   font-size: 30px;
   margin: 0;
-  color: var(--text);
+  color: var(--heading);
 }
 
 .licenses-header p {
@@ -29,12 +29,12 @@
 
 .state-card {
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 60px 20px;
   text-align: center;
   color: var(--muted);
   font-size: 15px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--border);
 }
 
@@ -42,7 +42,7 @@
   display: block;
   font-size: 34px;
   margin-bottom: 12px;
-  color: #cbd5e1;
+  color: var(--primary-300);
 }
 
 /* GRID */
@@ -64,9 +64,9 @@
 
 .licenses-card {
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 28px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--border);
 }
 
@@ -92,7 +92,7 @@
 
 .gauge-track {
   fill: none;
-  stroke: #eef0f4;
+  stroke: var(--surface-2);
   stroke-width: 18;
   stroke-linecap: round;
 }
@@ -166,8 +166,8 @@
   margin-top: 20px;
   border: none;
   padding: 14px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-600));
+  border-radius: var(--radius-md);
+  background: var(--gradient-hero);
   color: white;
   display: flex;
   justify-content: center;
@@ -203,8 +203,8 @@
 .card-icon {
   width: 52px;
   height: 52px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-600));
+  border-radius: var(--radius-md);
+  background: var(--gradient-hero);
   color: white;
   display: flex;
   justify-content: center;
@@ -262,4 +262,8 @@
 .detail-row strong.mono {
   font-family: 'Courier New', monospace;
   letter-spacing: .5px;
+}
+
+@media (max-width: 768px) {
+  .licenses-page { padding: 4px 16px 20px; }
 }

@@ -1,0 +1,101 @@
+.head-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.matrix .col-rol {
+  text-align: center;
+  width: 140px;
+}
+
+.matrix th.col-rol {
+  vertical-align: bottom;
+}
+
+.rol-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rol-name .fa-lock {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.matrix th small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Columna con cambios sin guardar */
+.matrix th.dirty {
+  color: var(--primary);
+}
+.matrix th.dirty .rol-name::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+.module-row td {
+  background: color-mix(in srgb, var(--primary) 4%, transparent);
+  color: var(--heading);
+  padding-top: 14px;
+}
+
+.perm {
+  padding-left: 26px;
+}
+
+.perm code {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.matrix input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.matrix input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Renombrar / eliminar (solo roles creados por el SuperAdmin) */
+.rol-actions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.rol-actions button {
+  border: none;
+  background: var(--surface-2);
+  color: var(--muted);
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 11px;
+}
+.rol-actions button:hover { background: var(--primary-soft); color: var(--primary); }
+.rol-actions button.danger:hover { background: var(--danger-soft); color: var(--danger); }

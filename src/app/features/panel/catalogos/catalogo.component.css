@@ -1,0 +1,74 @@
+.head-icon {
+  color: var(--primary);
+  font-size: 24px;
+  margin-right: 6px;
+}
+
+.head-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* El <label> que envuelve el input de archivo se ve como botón */
+label.btn { cursor: pointer; }
+label.btn.disabled { opacity: .5; pointer-events: none; }
+
+/* ---------- Vista previa del cargue ---------- */
+.import-preview {
+  border-color: var(--primary-300);
+}
+
+.import-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.import-head h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.import-head h3 i { color: var(--success); }
+.import-head p { margin: 4px 0 0; font-size: 13px; }
+
+.import-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.chip {
+  --tono: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--tono) 30%, var(--border));
+  background: color-mix(in srgb, var(--tono) 8%, var(--surface));
+  color: var(--text);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font: 500 13px 'Poppins', sans-serif;
+  cursor: pointer;
+}
+.chip.ok { --tono: var(--success); }
+.chip.warn { --tono: var(--warning); }
+.chip.bad { --tono: var(--danger); }
+.chip.active {
+  background: var(--tono);
+  border-color: var(--tono);
+  color: #fff;
+}
+
+.import-table {
+  max-height: 360px;
+  overflow-y: auto;
+}
+.import-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

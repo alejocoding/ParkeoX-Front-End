@@ -12,7 +12,7 @@ import { AlertService } from '../../../core/services/alert.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './licencias.component.html',
-  styleUrls: ['../../admin/shared/admin-page.css']
+  styleUrls: ['../shared/admin-page.css']
 })
 export class LicenciasComponent implements OnInit {
 

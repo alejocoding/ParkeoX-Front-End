@@ -1,10 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../services/auth.service';
 import { LicenseService } from '../../../services/license.service';
 import { AlertService } from '../../../core/services/alert.service';
 
 type Urgencia = 'good' | 'warning' | 'critical';
+
+import { PermisosService } from '../../../core/services/permisos.service';
+import { Permisos } from '../../../core/constants/permisos';
 
 @Component({
   selector: 'app-licenses',
@@ -14,6 +17,9 @@ type Urgencia = 'good' | 'warning' | 'critical';
   styleUrl: './licenses.component.css'
 })
 export class LicensesComponent implements OnInit {
+
+  readonly P = Permisos;
+  private readonly permisos = inject(PermisosService);
 
   cargando: boolean = true;
   solicitando: boolean = false;
@@ -124,6 +130,8 @@ export class LicensesComponent implements OnInit {
   get gaugeOffset(): number {
     return this.gaugeLength * (1 - this.porcentajeRestante / 100);
   }
+
+  get puedeRenovar(): boolean { return this.permisos.tiene(Permisos.LICENCIA_RENOVAR); }
 
   get mostrarSolicitarRenovacion(): boolean {
     return this.urgencia !== 'good';

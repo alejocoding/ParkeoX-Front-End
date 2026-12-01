@@ -4,7 +4,7 @@ import { forkJoin, map, Observable, of, catchError } from 'rxjs';
 import { TicketService } from './ticket.service';
 import { UsuarioService } from './usuario.service';
 import { AuthService } from './auth.service';
-import { detectVehicleType, vehicleLabel } from '../features/admin/tickets/utils/plate.util';
+import { detectVehicleType, vehicleLabel } from '../features/panel/tickets/utils/plate.util';
 
 export interface Venta {
   id: number;

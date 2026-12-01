@@ -1,0 +1,241 @@
+:host {
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  display: block;
+  font-family: 'Poppins', sans-serif;
+}
+
+* { box-sizing: border-box; }
+h2, p, ul { margin: 0; }
+
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 5vh, 60px) clamp(14px, 4vw, 60px);
+  background: #0a0723;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* ---------- FONDO ---------- */
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(14, 9, 50, .72), rgba(10, 7, 35, .9)),
+    url('/assets/img/landing/hero.webp') center / cover no-repeat;
+}
+.fondo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.orb { position: absolute; border-radius: 50%; filter: blur(80px); animation: flotarOrb 16s ease-in-out infinite alternate; }
+.orb-1 { width: 480px; height: 480px; top: -140px; left: -120px; background: rgba(109, 40, 217, .45); }
+.orb-2 { width: 420px; height: 420px; bottom: -160px; right: -60px; background: rgba(79, 70, 229, .4); animation-delay: -7s; }
+.ola { position: absolute; }
+.ola path { fill: #6d28d9; }
+.ola-arriba { top: 0; right: 0; width: 34vw; height: 22vh; opacity: .85; animation: ondular 9s ease-in-out infinite alternate; transform-origin: top right; }
+.ola-abajo { left: 0; bottom: 0; width: 60vw; height: 20vh; opacity: .8; animation: ondular 11s ease-in-out infinite alternate; transform-origin: bottom left; }
+.ola-abajo-der { right: 0; bottom: 0; width: 40vw; height: 16vh; opacity: .6; animation: ondular 13s ease-in-out infinite alternate-reverse; transform-origin: bottom right; }
+
+/* ---------- TARJETA ---------- */
+.tarjeta {
+  position: relative;
+  width: min(1180px, 100%);
+  min-height: min(720px, calc(100vh - 80px));
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  border-radius: 32px;
+  overflow: hidden;
+  border: 1px solid rgba(167, 139, 250, .3);
+  box-shadow: 0 50px 100px -40px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .04);
+  animation: aparecerTarjeta .9s var(--ease) both;
+}
+
+/* panel de marca */
+.marca {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 4vw, 56px) 0;
+  color: #fff;
+  background:
+    radial-gradient(70% 50% at 10% 100%, rgba(109, 40, 217, .55), transparent 70%),
+    linear-gradient(160deg, #141048 0%, #0d0a32 60%, #120c3c 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+.logo { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: #fff; width: fit-content; }
+.logo-p {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  font-size: 1.7rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #a855f7, #7c3aed 55%, #5b21b6);
+  box-shadow: 0 10px 26px -8px rgba(124, 58, 237, .9), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+.logo:hover .logo-p { transform: rotate(-8deg) scale(1.06); }
+.logo-texto { font-size: 1.8rem; font-weight: 700; letter-spacing: -.02em; }
+.logo-texto b {
+  background: linear-gradient(120deg, #a78bfa, #c084fc, #7c3aed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mensaje { margin-top: clamp(22px, 4vh, 40px); }
+.mensaje h2 {
+  font-size: clamp(1.6rem, 2.6vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  animation: entrar .7s var(--ease) both;
+}
+.mensaje p {
+  margin-top: 16px;
+  max-width: 420px;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: rgba(226, 222, 255, .72);
+  animation: entrar .7s .12s var(--ease) both;
+}
+.degradado {
+  background: linear-gradient(100deg, #8b5cf6, #c084fc 45%, #a855f7 70%, #8b5cf6);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fluir 6s linear infinite;
+}
+.subrayado { position: relative; display: inline-block; }
+.subrayado::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: -2%;
+  bottom: -.18em;
+  height: .22em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 15 Q 150 -2 297 9' fill='none' stroke='%238b5cf6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  clip-path: inset(0 100% 0 0);
+  animation: revelarTrazo .9s .5s var(--ease) forwards;
+}
+
+.beneficios {
+  list-style: none;
+  padding: 0;
+  margin-top: clamp(22px, 4vh, 36px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.beneficios li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  text-align: center;
+  font-size: .9rem;
+  line-height: 1.25;
+  animation: entrar .6s var(--ease) both;
+  animation-delay: calc(.35s + var(--i) * .1s);
+}
+.beneficios li + li { border-left: 1px solid rgba(255, 255, 255, .12); }
+.beneficio-icono {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  font-size: 1.35rem;
+  color: #c4b5fd;
+  background: linear-gradient(160deg, rgba(124, 58, 237, .35), rgba(49, 46, 129, .5));
+  border: 1px solid rgba(167, 139, 250, .3);
+  box-shadow: 0 0 20px -6px rgba(139, 92, 246, .8);
+  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), color .3s ease;
+}
+.beneficios li:hover .beneficio-icono { transform: translateY(-4px) rotate(-6deg); color: #fff; }
+
+.robot {
+  display: block;
+  width: calc(100% + clamp(48px, 8vw, 112px));
+  max-width: none;
+  height: auto;
+  margin: auto calc(clamp(24px, 4vw, 56px) * -1) 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  animation: entrarRobot 1s .3s var(--ease) both;
+}
+
+/* panel del formulario */
+.formulario {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: clamp(28px, 4.5vw, 64px);
+  background: linear-gradient(180deg, #fbfaff, #f3f0ff);
+  overflow: hidden;
+  isolation: isolate;
+}
+.formulario-deco {
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 260px;
+  height: 260px;
+  z-index: -1;
+  border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
+  background: linear-gradient(135deg, #c4b5fd, #8b5cf6);
+  opacity: .55;
+  animation: blob 12s ease-in-out infinite alternate;
+}
+.formulario-deco::after {
+  content: '';
+  position: absolute;
+  inset: 40px -30px -30px 40px;
+  border-radius: inherit;
+  background: #ede9fe;
+  opacity: .7;
+}
+
+/* ---------- ANIMACIONES ---------- */
+@keyframes aparecerTarjeta { from { opacity: 0; transform: translateY(30px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes entrar { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes entrarRobot { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+@keyframes fluir { to { background-position: 220% 0; } }
+@keyframes revelarTrazo { to { clip-path: inset(0 0 0 0); } }
+@keyframes flotarOrb { to { transform: translate(60px, 40px) scale(1.15); } }
+@keyframes ondular { from { transform: scale(1, 1); } to { transform: scale(1.06, 1.18); } }
+@keyframes blob {
+  0% { border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; transform: rotate(0); }
+  100% { border-radius: 58% 42% 38% 62% / 55% 62% 38% 45%; transform: rotate(30deg); }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 900px) {
+  .tarjeta { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .marca { padding-bottom: 24px; }
+  .mensaje { margin-top: 18px; }
+  .mensaje h2 { font-size: 1.45rem; }
+  .mensaje p, .beneficios, .robot { display: none; }
+}
+
+@media (max-width: 480px) {
+  .auth-page { padding: 14px 10px; }
+  .tarjeta { border-radius: 24px; }
+  .logo-p { width: 44px; height: 44px; font-size: 1.4rem; }
+  .logo-texto { font-size: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .subrayado::after { clip-path: none; }
+}

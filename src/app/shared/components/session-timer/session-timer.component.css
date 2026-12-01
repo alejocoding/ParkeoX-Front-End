@@ -1,0 +1,78 @@
+.session-timer {
+  --tono: var(--primary);
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--tono) 25%, var(--border));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font: 400 12.5px 'Poppins', sans-serif;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  opacity: .85;
+  transition: opacity .2s, background .3s, border-color .3s, padding .2s;
+  animation: entrar .35s ease-out;
+}
+
+.session-timer:hover { opacity: 1; }
+
+.session-timer i {
+  color: var(--tono);
+  font-size: 13px;
+}
+
+.session-timer b {
+  color: var(--tono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-timer.mini { padding: 9px 12px; gap: 8px; }
+
+/* Faltan pocos minutos */
+.session-timer.aviso {
+  --tono: var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, var(--surface));
+  opacity: 1;
+}
+
+/* Último minuto: más visible y con pulso */
+.session-timer.critico {
+  --tono: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  opacity: 1;
+  animation: pulso 1.6s ease-in-out infinite;
+}
+
+.session-timer:focus-visible {
+  outline: 2px solid var(--tono);
+  outline-offset: 2px;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes pulso {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 35%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--danger) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-timer, .session-timer.critico { animation: none; }
+}
+
+@media (max-width: 600px) {
+  .session-timer { right: 12px; bottom: 12px; font-size: 11.5px; padding: 7px 12px; }
+}
+
+@media print {
+  .session-timer { display: none; }
+}

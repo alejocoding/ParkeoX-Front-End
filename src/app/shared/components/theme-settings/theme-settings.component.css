@@ -25,7 +25,7 @@ h4:first-child {
   background: var(--surface-2);
   color: var(--text);
   border: 2px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   padding: 16px;
   cursor: pointer;
   display: flex;
@@ -84,7 +84,7 @@ h4:first-child {
 .preview {
   background: var(--bg);
   border: 1px dashed var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   padding: 16px;
   display: flex;
   gap: 20px;
@@ -95,7 +95,7 @@ h4:first-child {
 .pv-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   padding: 14px 18px;
   min-width: 190px;
 }
@@ -152,7 +152,7 @@ h4:first-child {
   background: var(--primary-soft);
   color: var(--primary);
   padding: 3px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   font-size: 12px;
 }
 

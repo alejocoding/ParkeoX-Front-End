@@ -1,9 +1,9 @@
 /* PAGE */
 
 .settings-page {
-  padding: 20px;
-  background: var(--bg);
-  min-height: 100vh;
+  padding: 6px 30px 30px;
+  background: transparent;
+  
   color: var(--text);
   font-family: 'Poppins', sans-serif;
 }
@@ -17,7 +17,7 @@
 .settings-header h1 {
   font-size: 30px;
   margin: 0;
-  color: var(--text);
+  color: var(--heading);
 }
 
 .settings-header p {
@@ -38,9 +38,9 @@
 
 .settings-card {
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 28px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--border);
 }
 
@@ -54,8 +54,8 @@
 .card-icon {
   width: 52px;
   height: 52px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-600));
+  border-radius: var(--radius-md);
+  background: var(--gradient-hero);
   color: white;
   display: flex;
   justify-content: center;
@@ -66,8 +66,8 @@
 }
 
 .card-icon.company {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+  background: var(--gradient-hero);
+  box-shadow: var(--shadow-primary);
 }
 
 .card-header h2 {
@@ -147,7 +147,7 @@
 .logo-preview {
   width: 64px;
   height: 64px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--surface-2);
   border: 1px solid var(--border);
   display: flex;
@@ -165,7 +165,7 @@
 
 .logo-preview i {
   font-size: 22px;
-  color: #cbd5e1;
+  color: var(--primary-300);
 }
 
 .btn-upload-logo {
@@ -196,8 +196,8 @@
   margin-top: 6px;
   border: none;
   padding: 15px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-600));
+  border-radius: var(--radius-md);
+  background: var(--gradient-hero);
   color: white;
   display: flex;
   justify-content: center;
@@ -234,4 +234,8 @@
   display: block;
   font-size: 28px;
   margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+  .settings-page { padding: 4px 16px 20px; }
 }

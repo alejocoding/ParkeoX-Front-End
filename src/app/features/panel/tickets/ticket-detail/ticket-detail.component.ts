@@ -11,14 +11,19 @@ import { AlertService } from '../../../../core/services/alert.service';
 
 const PAYMENT_METHODS = ['Efectivo', 'Tarjeta', 'Nequi'];
 
+import { Permisos } from '../../../../core/constants/permisos';
+import { SiPermisoDirective } from '../../../../shared/directives/si-permiso.directive';
+
 @Component({
   selector: 'app-ticket-detail',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiPermisoDirective],
   standalone: true,
   templateUrl: './ticket-detail.component.html',
   styleUrl: './ticket-detail.component.css'
 })
 export class TicketDetailComponent implements OnChanges {
+
+  readonly P = Permisos;
 
   @Input() ticket: any = null;
   @Input() companyName: string = '';

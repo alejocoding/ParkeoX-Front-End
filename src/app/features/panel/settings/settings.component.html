@@ -120,7 +120,9 @@
           <input type="text" [value]="companyStatusName" disabled>
         </div>
 
-        <button class="btn-save" [disabled]="guardandoCompania" (click)="guardarCompania()">
+        <p class="muted solo-lectura" *ngIf="!permisoEmpresa"><i class="fa-solid fa-lock"></i> Solo lectura: no tienes permiso para editar los datos de la empresa.</p>
+
+        <button class="btn-save" *siPermiso="P.CONFIGURACION_EMPRESA" [disabled]="guardandoCompania" (click)="guardarCompania()">
           <i class="fa-solid fa-floppy-disk"></i>
           {{ guardandoCompania ? 'Guardando...' : 'Guardar cambios' }}
         </button>

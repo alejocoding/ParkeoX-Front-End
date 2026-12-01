@@ -44,7 +44,7 @@
         <i class="fas fa-circle-info"></i> {{ sinLicencia.length }} empresa(s) sin licencia vigente:
         {{ nombresSinLicencia }}
       </p>
-      <a routerLink="/superadmin/licencias" class="link">Gestionar licencias →</a>
+      <a routerLink="/panel/licencias" class="link">Gestionar licencias →</a>
     </div>
 
     <div class="panel">
@@ -54,17 +54,17 @@
         <div class="progress-line"><span [style.width.%]="e.pct"></span></div>
       </div>
       <p class="empty" *ngIf="!usuariosPorEmpresa.length">Aún no hay empresas registradas</p>
-      <a routerLink="/superadmin/empresas" class="link">Gestionar empresas →</a>
+      <a routerLink="/panel/empresas" class="link">Gestionar empresas →</a>
     </div>
 
   </div>
 
   <div class="quick">
-    <a routerLink="/superadmin/empresas" class="quick-card"><i class="fas fa-building"></i><b>Empresas</b><small>Crear y administrar clientes</small></a>
-    <a routerLink="/superadmin/usuarios" class="quick-card"><i class="fas fa-users-gear"></i><b>Usuarios</b><small>Administradores y personal</small></a>
-    <a routerLink="/superadmin/licencias" class="quick-card"><i class="fas fa-id-badge"></i><b>Licencias</b><small>Emitir y renovar</small></a>
-    <a routerLink="/superadmin/tarifas" class="quick-card"><i class="fas fa-tags"></i><b>Tarifas</b><small>Precios por empresa</small></a>
-    <a routerLink="/superadmin/reportes" class="quick-card"><i class="fas fa-file-pdf"></i><b>Reportes</b><small>PDF globales</small></a>
+    <a routerLink="/panel/empresas" class="quick-card"><i class="fas fa-building"></i><b>Empresas</b><small>Crear y administrar clientes</small></a>
+    <a routerLink="/panel/usuarios" class="quick-card"><i class="fas fa-users-gear"></i><b>Usuarios</b><small>Administradores y personal</small></a>
+    <a routerLink="/panel/licencias" class="quick-card"><i class="fas fa-id-badge"></i><b>Licencias</b><small>Emitir y renovar</small></a>
+    <a routerLink="/panel/tarifas" class="quick-card"><i class="fas fa-tags"></i><b>Tarifas</b><small>Precios por empresa</small></a>
+    <a routerLink="/panel/reportes" class="quick-card"><i class="fas fa-file-pdf"></i><b>Reportes</b><small>PDF globales</small></a>
   </div>
 
 </div>

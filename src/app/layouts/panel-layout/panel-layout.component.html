@@ -1,9 +1,8 @@
 <div class="app-shell">
-  <button class="burger" type="button" aria-label="Abrir menú" (click)="menuAbierto = !menuAbierto">
-    <i class="fas" [class.fa-bars]="!menuAbierto" [class.fa-xmark]="menuAbierto"></i>
-  </button>
-  <app-side-bar [abierto]="menuAbierto" (cerrar)="menuAbierto = false"></app-side-bar>
+  <app-side-bar [config]="config()" [abierto]="menuAbierto" (cerrar)="menuAbierto = false"></app-side-bar>
   <div class="dashboard-content">
+    <app-topbar [config]="config()" [menuAbierto]="menuAbierto" (alternarMenu)="menuAbierto = !menuAbierto"></app-topbar>
     <router-outlet></router-outlet>
   </div>
+  <app-session-timer></app-session-timer>
 </div>

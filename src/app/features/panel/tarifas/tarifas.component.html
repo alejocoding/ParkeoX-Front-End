@@ -3,12 +3,12 @@
   <div class="page-head">
     <div>
       <h1>Tarifas</h1>
-      <p>Precios por tipo de vehículo para cada empresa</p>
+      <p>{{ esSuper ? 'Precios por tipo de vehículo para cada empresa' : 'Precios por tipo de vehículo de tu parqueadero' }}</p>
     </div>
-    <button class="btn" (click)="crear()" [disabled]="cargando"><i class="fas fa-plus"></i> Nueva tarifa</button>
+    <button class="btn" *ngIf="puedeCrear" (click)="crear()" [disabled]="cargando"><i class="fas fa-plus"></i> Nueva tarifa</button>
   </div>
 
-  <div class="toolbar">
+  <div class="toolbar" *ngIf="esSuper">
     <label class="field">Empresa
       <select [(ngModel)]="filtroEmpresa">
         <option value="">Todas</option>
@@ -28,23 +28,23 @@
   <div class="panel" *ngIf="!cargando && !errorCarga">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Empresa</th><th>Tarifa</th><th>Tipo de vehículo</th><th class="num">Hora</th><th class="num">Minuto</th><th>Estado</th><th class="num">Acciones</th></tr></thead>
+        <thead><tr><th *ngIf="esSuper">Empresa</th><th>Tarifa</th><th>Tipo de vehículo</th><th class="num">Hora</th><th class="num">Minuto</th><th>Estado</th><th class="num" *ngIf="puedeEditar || puedeEliminar">Acciones</th></tr></thead>
         <tbody>
           <tr *ngFor="let t of filtradas">
-            <td><b>{{ nombreEmpresa(t) }}</b></td>
-            <td>{{ t.name }}</td>
+            <td *ngIf="esSuper"><b>{{ nombreEmpresa(t) }}</b></td>
+            <td><b *ngIf="!esSuper">{{ t.name }}</b><ng-container *ngIf="esSuper">{{ t.name }}</ng-container></td>
             <td><i class="fas" [ngClass]="t.vehicleType === 'Motocicleta' ? 'fa-motorcycle' : 'fa-car'"></i> {{ t.vehicleType }}</td>
             <td class="num">{{ '$' + (t.price | number:'1.0-0':'es-CO') }}</td>
             <td class="num">{{ t.minutePrice ? ('$' + (t.minutePrice | number:'1.0-0':'es-CO')) : '—' }}</td>
             <td><span class="badge" [ngClass]="t.active === false ? 'bad' : 'ok'">{{ t.active === false ? 'Inactiva' : 'Activa' }}</span></td>
-            <td class="num actions">
-              <button class="btn ghost sm" (click)="editar(t)"><i class="fas fa-pen"></i> Editar</button>
-              <button class="btn danger sm" (click)="eliminar(t)" [disabled]="procesando.has(t.id)">
+            <td class="num actions" *ngIf="puedeEditar || puedeEliminar">
+              <button class="btn ghost sm" *ngIf="puedeEditar" (click)="editar(t)"><i class="fas fa-pen"></i> Editar</button>
+              <button class="btn danger sm" *ngIf="puedeEliminar" (click)="eliminar(t)" [disabled]="procesando.has(t.id)">
                 <i class="fas" [ngClass]="procesando.has(t.id) ? 'fa-spinner fa-spin' : 'fa-trash'"></i> Eliminar
               </button>
             </td>
           </tr>
-          <tr *ngIf="!filtradas.length"><td colspan="7" class="empty">No hay tarifas configuradas</td></tr>
+          <tr *ngIf="!filtradas.length"><td colspan="8" class="empty">No hay tarifas configuradas</td></tr>
         </tbody>
       </table>
     </div>

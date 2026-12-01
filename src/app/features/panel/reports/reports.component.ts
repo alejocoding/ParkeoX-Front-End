@@ -1,4 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { PermisosService } from '../../../core/services/permisos.service';
+import { Permisos } from '../../../core/constants/permisos';
+import { SiPermisoDirective } from '../../../shared/directives/si-permiso.directive';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AlertService } from '../../../core/services/alert.service';
@@ -20,11 +24,15 @@ interface DefReporte {
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiPermisoDirective],
   templateUrl: './reports.component.html',
   styleUrls: ['../shared/admin-page.css', './reports.component.css']
 })
 export class ReportsComponent implements OnInit {
+
+  readonly P = Permisos;
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly reportes: DefReporte[] = [
     { id: 'ventas', titulo: 'Ventas generales', descripcion: 'Todo lo vendido en el periodo con totales por método de pago.', icono: 'fa-chart-line' },
@@ -51,7 +59,18 @@ export class ReportsComponent implements OnInit {
     private alertas: AlertService
   ) {}
 
+  /** Cambia el tipo de reporte reflejándolo en la URL (así el submenú del sidebar queda marcado). */
+  cambiarTipo(tipo: TipoReporte): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: { tipo }, replaceUrl: true });
+  }
+
   ngOnInit(): void {
+    // el tipo viene de ?tipo= (submenú del sidebar)
+    this.route.queryParamMap.subscribe(q => {
+      const t = q.get('tipo');
+      this.tipo = this.reportes.some(r => r.id === t) ? t as TipoReporte : 'ventas';
+    });
+
     const hoy = new Date();
     this.hasta = this.ventas.isoDia(hoy);
     this.desde = this.ventas.isoDia(new Date(hoy.getFullYear(), hoy.getMonth(), 1));

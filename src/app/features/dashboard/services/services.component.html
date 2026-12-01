@@ -1,120 +1,119 @@
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<div #raiz class="servicios-pagina">
 
-<!-- HERO -->
-<section class="services-hero">
-  <div class="overlay">
-    <span class="hero-tag">SOLUCIONES PARKEOX</span>
-    <h1>Optimiza tu parqueadero con tecnología inteligente</h1>
-    <p>Control total, seguridad y análisis en tiempo real, en un solo sistema.</p>
-    <div class="hero-actions">
-      <button class="btn-primary" routerLink="/login">Comenzar ahora</button>
-      <button class="btn-outline">Ver demostración</button>
-    </div>
-  </div>
-</section>
-
-<!-- FEATURES -->
-<section class="services-main">
-
-  <span class="section-tag">QUÉ OFRECEMOS</span>
-  <h2 class="section-title">Soluciones que impulsan tu negocio</h2>
-  <p class="section-subtitle">Todo lo que necesitas para operar un parqueadero moderno, en un solo lugar.</p>
-
-  <div class="grid">
-    <div class="card">
-      <div class="card-icon"><i class="fas fa-car"></i></div>
-      <h3>Control automatizado</h3>
-      <p>Ingreso y salida inteligente sin errores humanos.</p>
-    </div>
-
-    <div class="card">
-      <div class="card-icon"><i class="fas fa-chart-line"></i></div>
-      <h3>Analítica avanzada</h3>
-      <p>Datos clave para mejorar la rentabilidad de tu operación.</p>
-    </div>
-
-    <div class="card">
-      <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
-      <h3>Seguridad total</h3>
-      <p>Control de accesos y monitoreo en tiempo real.</p>
-    </div>
+<!-- =====================================================
+     HERO
+====================================================== -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
   </div>
 
-</section>
-
-<!-- PROCESO -->
-<section class="process">
-
-  <span class="section-tag">CÓMO FUNCIONA</span>
-  <h2 class="section-title">Empieza en 3 simples pasos</h2>
-
-  <div class="process-grid">
-
-    <div class="step">
-      <div class="step-number">1</div>
-      <h4>Registra tu empresa</h4>
-      <p>Crea tu cuenta y configura las tarifas de tu parqueadero.</p>
-    </div>
-
-    <div class="step">
-      <div class="step-number">2</div>
-      <h4>Gestiona tus tickets</h4>
-      <p>Registra ingresos y salidas de vehículos en segundos.</p>
-    </div>
-
-    <div class="step">
-      <div class="step-number">3</div>
-      <h4>Analiza resultados</h4>
-      <p>Consulta reportes y toma mejores decisiones para tu negocio.</p>
-    </div>
-
+  <div class="hero-escena entra-derecha" style="--d: .3s" aria-hidden="true">
+    <img src="assets/img/landing/robot-servicios.webp" width="645" height="350" alt="" fetchpriority="high">
+    <span class="anillo-luz"></span>
   </div>
 
+  <div class="hero-grid">
+    <div class="hero-texto">
+      <span class="pill entra" style="--d: .1s"><b>Nuestras</b> Soluciones</span>
+
+      <h1>
+        <span class="entra" style="--d: .25s">Soluciones que</span>
+        <span class="entra" style="--d: .38s">impulsan <span class="degradado subrayado">tu negocio</span></span>
+      </h1>
+
+      <p class="entra" style="--d: .55s">
+        Tecnología de vanguardia para gestionar tu parqueadero<br class="solo-escritorio">
+        de forma más eficiente, segura y rentable.
+      </p>
+
+      <div class="acciones entra" style="--d: .7s">
+        <button type="button" class="btn btn-primario" (click)="irA('nuestros-servicios')">
+          <i class="fas fa-rocket" aria-hidden="true"></i> Conocer más
+        </button>
+        <a routerLink="/contact" class="btn btn-contorno">
+          <span class="play"><i class="fas fa-play" aria-hidden="true"></i></span> Ver demo
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <svg class="ola" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
+    <path class="ola-fondo" d="M0 90 C 200 30 420 20 640 70 C 860 120 1100 110 1440 40 L1440 140 L0 140 Z" />
+    <path class="ola-frente" d="M0 110 C 260 60 500 70 760 100 C 1000 128 1220 100 1440 80 L1440 140 L0 140 Z" />
+  </svg>
 </section>
 
-<!-- SEGURIDAD -->
-<section class="security">
-  <div class="security-text">
-    <span class="section-tag">CONFIANZA</span>
-    <h2>Seguridad y control sin compromisos</h2>
-    <p>
-      Nuestro sistema protege tu operación con validaciones avanzadas,
-      control por roles y monitoreo constante.
-    </p>
+<!-- =====================================================
+     NUESTROS SERVICIOS
+====================================================== -->
+<section id="nuestros-servicios" class="servicios">
+  <div class="blob blob-1" aria-hidden="true"></div>
+  <div class="blob blob-2" aria-hidden="true"></div>
 
-    <ul>
-      <li><i class="fas fa-check-circle"></i> Control por roles y permisos</li>
-      <li><i class="fas fa-check-circle"></i> Registro de actividad en tiempo real</li>
-      <li><i class="fas fa-check-circle"></i> Protección contra accesos no autorizados</li>
+  <header class="encabezado reveal">
+    <span class="tag">¿Qué ofrecemos?</span>
+    <h2>Nuestros <span class="degradado">Servicios</span></h2>
+    <p>Todo lo que necesitas para un parqueadero inteligente y eficiente.</p>
+  </header>
+
+  <div class="grilla">
+    @for (s of servicios; track s.titulo; let i = $index) {
+      <a routerLink="/contact" class="servicio reveal" [style.--delay]="(i % 3) * .1 + (i > 2 ? .15 : 0) + 's'"
+         [attr.aria-label]="s.titulo + ': solicitar información'">
+        <span class="servicio-icono"><i [class]="s.icon" aria-hidden="true"></i></span>
+        <span class="servicio-texto">
+          <b>{{ s.titulo }}</b>
+          <small>{{ s.descripcion }}</small>
+        </span>
+        <span class="servicio-flecha"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+      </a>
+    }
+  </div>
+
+  <!-- CÓMO FUNCIONA -->
+  <header class="encabezado encabezado-pasos reveal">
+    <span class="tag">Cómo funciona</span>
+    <h2>Empieza en <span class="degradado">3 simples pasos</span></h2>
+  </header>
+
+  <ol class="pasos">
+    @for (p of pasos; track p.titulo; let i = $index) {
+      <li class="paso reveal" [style.--delay]="i * .15 + 's'">
+        <span class="paso-numero">{{ i + 1 }}</span>
+        <span class="paso-icono"><i [class]="p.icon" aria-hidden="true"></i></span>
+        <h3>{{ p.titulo }}</h3>
+        <p>{{ p.descripcion }}</p>
+      </li>
+    }
+  </ol>
+
+  <!-- BANDA DE CONFIANZA -->
+  <div class="banda reveal reveal-zoom">
+    <span class="banda-brillo" aria-hidden="true"></span>
+
+    <div class="banda-escudo" aria-hidden="true">
+      <i class="fas fa-shield fondo-escudo"></i>
+      <i class="fas fa-check check-escudo"></i>
+    </div>
+
+    <div class="banda-texto">
+      <span class="tag tag-oscuro">Tecnología confiable</span>
+      <h3>Tu parqueadero en las mejores manos</h3>
+      <p>Seguridad, respaldo y soporte 24/7.</p>
+    </div>
+
+    <ul class="banda-lista">
+      <li style="--i: 0"><i class="fas fa-circle-check" aria-hidden="true"></i> Soporte continuo</li>
+      <li style="--i: 1"><i class="fas fa-circle-check" aria-hidden="true"></i> Actualizaciones constantes</li>
+      <li style="--i: 2"><i class="fas fa-circle-check" aria-hidden="true"></i> Infraestructura segura</li>
     </ul>
-  </div>
 
-  <div class="security-img">
-    <img src="https://images.unsplash.com/photo-1556157382-97eda2d62296" alt="Seguridad Parkeox">
-  </div>
-</section>
-
-<!-- STATS -->
-<section class="stats">
-  <div class="stat">
-    <h3>5000</h3>
-    <p>Vehículos gestionados</p>
-  </div>
-
-  <div class="stat">
-    <h3>99</h3>
-    <p>% Disponibilidad</p>
-  </div>
-
-  <div class="stat">
-    <h3>200</h3>
-    <p>Clientes activos</p>
+    <a routerLink="/contact" class="btn btn-primario btn-asesoria">
+      Solicitar una asesoría <i class="fas fa-arrow-right flecha" aria-hidden="true"></i>
+    </a>
   </div>
 </section>
 
-<!-- CTA -->
-<section class="cta">
-  <h2>Lleva tu parqueadero al siguiente nivel</h2>
-  <p>Empieza hoy y transforma tu gestión</p>
-  <button class="btn-primary" routerLink="/login">Probar ahora</button>
-</section>
+</div>

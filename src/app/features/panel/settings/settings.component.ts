@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
@@ -9,14 +9,22 @@ import { AlertService } from '../../../core/services/alert.service';
 import { ThemeSettingsComponent } from '../../../shared/components/theme-settings/theme-settings.component';
 import * as V from '../../../core/utils/validators';
 
+import { PermisosService } from '../../../core/services/permisos.service';
+import { Permisos } from '../../../core/constants/permisos';
+import { SiPermisoDirective } from '../../../shared/directives/si-permiso.directive';
+
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, ThemeSettingsComponent],
+  imports: [CommonModule, FormsModule, ThemeSettingsComponent, SiPermisoDirective],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css'
 })
 export class SettingsComponent implements OnInit {
+
+  readonly P = Permisos;
+  private readonly permisos = inject(PermisosService);
+  get permisoEmpresa(): boolean { return this.permisos.tiene(Permisos.CONFIGURACION_EMPRESA); }
 
   cargandoPerfil: boolean = true;
   cargandoCompania: boolean = true;

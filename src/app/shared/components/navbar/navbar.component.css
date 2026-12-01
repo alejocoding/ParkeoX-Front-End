@@ -1,48 +1,209 @@
-/* NAVBAR */
-* {
-   margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:host {
+  --nav-morado: #7c3aed;
+  --nav-morado-2: #a855f7;
+  display: block;
   font-family: 'Poppins', sans-serif;
-
 }
-html, body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
+
+.nav-wrap {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1000;
+  padding: 14px clamp(12px, 2.5vw, 40px);
+  transition: padding .35s ease;
+  animation: bajar .8s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .navbar {
+  max-width: 1440px;
+  margin: 0 auto;
   display: flex;
-  justify-content: space-between;
-  padding: 18px 40px;
-  background: #282189;
-  color: white;
-}
-
-.navbar ul {
-  display: flex;
-  list-style: none;
-  gap: 20px;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px 10px 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(167, 139, 250, .18);
+  background: rgba(15, 10, 45, .35);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  transition: background .35s ease, box-shadow .35s ease, border-color .35s ease;
 }
 
-.btn-login {
-  background: #36CD77;
-  border:  transparent;
-  border-radius: 5px;
-  padding: 10px 15px;
-  font-family: 'Poppins', sans-serif;
-  color: rgba(255, 255, 255, 0.849);
-  cursor: pointer;
-}
-.btn-login:hover {
-  background: #22c55e;
-  scale: 1.05;
+.nav-wrap.solida { padding-top: 10px; padding-bottom: 10px; }
+.nav-wrap.solida .navbar {
+  background: rgba(13, 9, 38, .88);
+  border-color: rgba(167, 139, 250, .28);
+  box-shadow: 0 18px 40px -18px rgba(76, 29, 149, .7), inset 0 1px 0 rgba(255, 255, 255, .06);
 }
 
-.nav-link{
-  color: white;
+/* ---------- MARCA ---------- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   text-decoration: none;
-  font-weight: 200;
+  color: #fff;
+}
+
+.brand-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--nav-morado-2), var(--nav-morado) 55%, #5b21b6);
+  box-shadow: 0 8px 22px -6px rgba(124, 58, 237, .8), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+.brand:hover .brand-icon { transform: rotate(-8deg) scale(1.06); }
+
+.brand-text {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.brand-text b {
+  background: linear-gradient(120deg, #a78bfa, #c084fc, #7c3aed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- ENLACES ---------- */
+.links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, .86);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: .95rem;
+  transition: color .25s ease, background .25s ease, transform .25s ease;
+}
+.nav-link i { font-size: .95em; transition: transform .35s ease; }
+.nav-link:hover { color: #fff; background: rgba(139, 92, 246, .16); }
+.nav-link:hover i { transform: translateY(-2px) rotate(-8deg); }
+
+.nav-link.activo {
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  box-shadow: 0 8px 22px -8px rgba(124, 58, 237, .9);
+}
+
+/* ---------- BOTÓN INGRESAR ---------- */
+.btn-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  box-shadow: 0 10px 26px -10px rgba(124, 58, 237, .95);
+  position: relative;
+  overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.btn-login::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: brillo 4s ease-in-out 1.5s infinite;
+}
+.btn-login:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -10px rgba(124, 58, 237, 1); }
+.btn-login .flecha { transition: transform .25s ease; }
+.btn-login:hover .flecha { transform: translateX(4px); }
+
+.solo-movil { display: none; }
+
+/* ---------- BURGER ---------- */
+.burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(167, 139, 250, .3);
+  border-radius: 12px;
+  background: rgba(124, 58, 237, .15);
+  cursor: pointer;
+  position: relative;
+}
+.burger span {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+  transition: transform .3s ease, opacity .2s ease, top .3s ease;
+}
+.burger span:nth-child(1) { top: 14px; }
+.burger span:nth-child(2) { top: 21px; }
+.burger span:nth-child(3) { top: 28px; }
+.burger[aria-expanded="true"] span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] span:nth-child(3) { top: 21px; transform: rotate(-45deg); }
+
+@media (max-width: 860px) {
+  .navbar { padding: 8px 8px 8px 14px; border-radius: 18px; flex-wrap: wrap; }
+  .brand-icon { width: 40px; height: 40px; font-size: 1.3rem; }
+  .brand-text { font-size: 1.35rem; }
+  .burger { display: block; }
+  .solo-escritorio { display: none; }
+  .solo-movil { display: block; }
+
+  .links {
+    order: 3;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .4s ease, padding .4s ease;
+  }
+  .links.abierto { max-height: 360px; padding: 10px 0 6px; }
+  .links li {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity .3s ease, transform .3s ease;
+    transition-delay: calc(var(--i) * 60ms);
+  }
+  .links.abierto li { opacity: 1; transform: none; }
+  .nav-link, .btn-login { justify-content: center; border-radius: 12px; }
+  .btn-login { width: 100%; }
+}
+
+@keyframes bajar {
+  from { opacity: 0; transform: translateY(-24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes brillo {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-wrap, .btn-login::after { animation: none; }
 }

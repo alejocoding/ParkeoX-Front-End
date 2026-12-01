@@ -15,7 +15,7 @@ import * as V from '../../../core/utils/validators';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './usuarios.component.html',
-  styleUrls: ['../../admin/shared/admin-page.css']
+  styleUrls: ['../shared/admin-page.css']
 })
 export class UsuariosComponent implements OnInit {
 

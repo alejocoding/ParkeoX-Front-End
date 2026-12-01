@@ -1,217 +1,349 @@
-<div #homeRoot>
+<div #homeRoot class="home">
 
-<section class="hero">
+<!-- =====================================================
+     HERO
+====================================================== -->
+<section class="hero" #hero>
 
-  <div class="hero-content">
+  <!-- capas de fondo -->
+  <div class="hero-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-lines"></div>
+    @for (p of particulas; track $index) {
+      <span class="particula" [style.left.%]="p.x" [style.width.px]="p.tam" [style.height.px]="p.tam"
+            [style.animation-delay.s]="p.retraso" [style.animation-duration.s]="p.duracion"></span>
+    }
+  </div>
 
-    <div class="hero-text reveal">
-      <span class="tag">BIENVENIDO A PARKEOX</span>
+  <div class="hero-grid">
 
-      <h1 class="grande">
-        Gestiona tu parqueadero con tecnología inteligente
+    <!-- TEXTO -->
+    <div class="hero-text">
+      <span class="badge entra" style="--d: .15s">
+        <i class="fas fa-bolt" aria-hidden="true"></i> Solución inteligente para parqueaderos
+      </span>
+
+      <h1>
+        <span class="linea entra" style="--d: .3s">Optimiza tu</span>
+        <span class="linea entra" style="--d: .42s">parqueadero con</span>
+        <span class="linea entra degradado" style="--d: .54s">tecnología inteligente</span>
       </h1>
 
-      <p>
-        Optimiza el control de ingresos, salidas y disponibilidad en tiempo real.
-        Más seguridad, más eficiencia.
+      <p class="lead entra" style="--d: .7s">
+        Control total, seguridad y análisis en tiempo real,<br class="solo-escritorio"> en un solo sistema.
       </p>
 
-      <div class="buttons">
-        <button class="btn-primary" routerLink="/login">Comenzar ahora</button>
-        <button class="btn-outline">Ver demostración</button>
+      <div class="acciones entra" style="--d: .85s">
+        <a routerLink="/login" class="btn btn-primario">
+          <i class="fas fa-rocket" aria-hidden="true"></i> Comenzar ahora
+          <i class="fas fa-arrow-right flecha" aria-hidden="true"></i>
+        </a>
+        <button type="button" class="btn btn-contorno" (click)="irA('soluciones')">
+          <span class="play"><i class="fas fa-play" aria-hidden="true"></i></span> Ver demostración
+        </button>
       </div>
     </div>
 
-    <img class="hero-img reveal reveal-right" src="assets/img/hombrePC.png" alt="Panel de control de Parkeox en un computador"/>
+    <!-- ESCENA -->
+    <div class="hero-visual entra-derecha" style="--d: .4s">
+      <div class="escena">
+        <img src="assets/img/landing/hero.webp" alt="Vehículo ingresando a un parqueadero controlado por ParkeoX"
+             width="793" height="602" fetchpriority="high">
 
+        <!-- tarjeta de acceso (animada) -->
+        <div class="tarjeta-acceso" [class.verificando]="estadoAcceso() === 'verificando'" aria-live="polite">
+          <span class="esquina tl"></span><span class="esquina tr"></span>
+          <span class="esquina bl"></span><span class="esquina br"></span>
+          <div class="estado-icono">
+            @if (estadoAcceso() === 'permitido') {
+              <svg viewBox="0 0 52 52" class="check" aria-hidden="true">
+                <circle cx="26" cy="26" r="23" />
+                <path d="M15 27 l8 8 l15 -17" />
+              </svg>
+            } @else {
+              <span class="spinner" aria-hidden="true"></span>
+            }
+          </div>
+          <div class="estado-texto">
+            @if (estadoAcceso() === 'permitido') {
+              <b>Acceso Permitido</b>
+              <small>Bienvenido · {{ placaActual() }}</small>
+            } @else {
+              <b>Verificando placa</b>
+              <small>{{ placaActual() }}</small>
+            }
+          </div>
+          <span class="scan" aria-hidden="true"></span>
+        </div>
+
+        <!-- chips flotantes -->
+        <div class="chip chip-ocupacion" aria-hidden="true">
+          <i class="fas fa-square-parking"></i>
+          <div>
+            <small>Ocupación</small>
+            <b>{{ ocupacion() }}%</b>
+            <span class="mini-barra"><span [style.width.%]="ocupacion()"></span></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </div>
 
+  <!-- TARJETAS DE BENEFICIOS -->
+  <div class="beneficios">
+    <div class="beneficio entra" style="--d: 1s">
+      <span class="beneficio-icono"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+      <div><b>Seguridad</b><small>Control de acceso avanzado</small></div>
+    </div>
+    <div class="beneficio entra" style="--d: 1.1s">
+      <span class="beneficio-icono"><i class="fas fa-chart-simple" aria-hidden="true"></i></span>
+      <div><b>Análisis en tiempo real</b><small>Reportes detallados</small></div>
+    </div>
+    <div class="beneficio entra" style="--d: 1.2s">
+      <span class="beneficio-icono"><i class="fas fa-bolt" aria-hidden="true"></i></span>
+      <div><b>Gestión eficiente</b><small>Optimiza tus recursos</small></div>
+    </div>
+    <div class="beneficio entra" style="--d: 1.3s">
+      <span class="beneficio-icono"><i class="fas fa-cloud" aria-hidden="true"></i></span>
+      <div><b>Acceso desde cualquier lugar</b><small>Administra en la nube</small></div>
+    </div>
+  </div>
+
+  <button type="button" class="bajar entra" style="--d: 1.5s" (click)="irA('soluciones')" aria-label="Ver más">
+    <span class="raton"><span class="rueda"></span></span>
+  </button>
+
+  <!-- ola de transición -->
+  <svg class="ola" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path class="ola-1" d="M0 70 C 240 10 480 10 720 55 C 960 100 1200 100 1440 45 L1440 120 L0 120 Z" />
+    <path class="ola-2" d="M0 95 C 300 40 560 60 800 85 C 1040 110 1260 80 1440 70 L1440 120 L0 120 Z" />
+  </svg>
 </section>
 
-<section class="cards-section">
-  <div class="hero-cards">
+<!-- =====================================================
+     SOLUCIONES (secciones claras)
+====================================================== -->
+<section id="soluciones" class="soluciones">
+  <div class="blob blob-1" aria-hidden="true"></div>
+  <div class="blob blob-2" aria-hidden="true"></div>
+  <div class="blob blob-3" aria-hidden="true"></div>
 
-    <div class="card reveal" style="--delay: 0s">
-      <img src="assets/img/carro.png" alt="Icono de control de accesos vehiculares">
-      <h3>Control de Accesos</h3>
-      <p class="gris">Registra y gestiona el ingreso y salida de vehículos en tiempo real de forma automática.</p>
-      <p><a href="#control-accesos">Saber más -></a></p>
-    </div>
+  <header class="encabezado reveal">
+    <span class="tag"><i class="fas fa-layer-group" aria-hidden="true"></i> Todo en un solo sistema</span>
+    <h2>Lo que <span class="degradado">ParkeoX</span> hace por tu negocio</h2>
+    <p>Desde la entrada del primer vehículo hasta el cierre de caja: cada paso controlado, medido y seguro.</p>
+  </header>
 
-    <div class="card reveal" style="--delay: 0.12s">
-      <img src="assets/img/barras.png" alt="Icono de reportes e indicadores">
-      <h3>Reportes Inteligentes</h3>
-      <p class="gris">Obtén estadísticas detalladas y reportes personalizables para tomar mejores decisiones.</p>
-      <p><a href="#reportes-inteligentes">Saber más -></a></p>
-    </div>
-
-    <div class="card reveal" style="--delay: 0.24s">
-      <img src="assets/img/verdadero.png" alt="Icono de seguridad avanzada">
-      <h3>Seguridad Avanzada</h3>
-      <p class="gris">Monitorea tu parqueadero con controles avanzados y accesos seguros en todo momento.</p>
-      <p><a href="#seguridad-avanzada">Saber más -></a></p>
-    </div>
-
-  </div>
-</section>
-
-<!-- INFORMACION DETALLADA -->
-<section class="info-detail">
-
-  <div id="control-accesos" class="info-row reveal">
-    <div class="info-row-text">
-      <span class="tag-dark">CONTROL DE ACCESOS</span>
-      <h2>Ingresos y salidas bajo control total</h2>
-      <p class="gris">
-        Cada vehículo queda registrado automáticamente al entrar y salir, sin depender de procesos manuales
-        ni papeleo. El sistema identifica el movimiento en tiempo real y mantiene un historial confiable
-        de toda la operación.
+  <!-- CONTROL DE ACCESOS -->
+  <article id="control-accesos" class="fila">
+    <div class="fila-texto reveal reveal-izq">
+      <span class="tag"><i class="fas fa-car-side" aria-hidden="true"></i> Control de accesos</span>
+      <h2>Ingresos y salidas <span class="degradado subrayado">bajo control total</span></h2>
+      <p>
+        Cada vehículo queda registrado al entrar y salir, sin procesos manuales ni papeleo.
+        El sistema identifica el movimiento en tiempo real y mantiene un historial confiable de toda la operación.
       </p>
-      <ul class="info-list">
-        <li>Registro automático de placa y hora de ingreso/salida</li>
-        <li>Apertura y cierre de barreras desde el sistema</li>
-        <li>Historial completo consultable por vehículo o fecha</li>
-        <li>Alertas ante intentos de acceso no autorizados</li>
+      <ul class="checks">
+        <li style="--i: 0">Registro automático de placa y hora de ingreso/salida</li>
+        <li style="--i: 1">Apertura y cierre de barreras desde el sistema</li>
+        <li style="--i: 2">Historial completo consultable por vehículo o fecha</li>
+        <li style="--i: 3">Alertas ante intentos de acceso no autorizados</li>
       </ul>
     </div>
-    <img class="info-row-img" src="assets/img/carro.png" alt="Control de accesos vehiculares">
-  </div>
 
-  <div id="reportes-inteligentes" class="info-row reverse reveal">
-    <div class="info-row-text">
-      <span class="tag-dark">REPORTES INTELIGENTES</span>
-      <h2>Datos claros para decidir mejor</h2>
-      <p class="gris">
-        Convierte la operación diaria de tu parqueadero en información útil. Visualiza el comportamiento
-        del negocio y detecta oportunidades de mejora con reportes pensados para tomar decisiones rápidas.
+    <div class="fila-visual reveal reveal-der">
+      <div class="panel-vivo">
+        <div class="panel-cabecera">
+          <div>
+            <b>Accesos en vivo</b>
+            <small>Sede principal</small>
+          </div>
+          <span class="en-vivo"><span class="punto"></span> EN VIVO</span>
+        </div>
+
+        <div class="ocupacion">
+          <div class="ocupacion-texto"><span>Ocupación actual</span><b>{{ ocupacion() }}%</b></div>
+          <div class="barra"><span [style.width.%]="ocupacion()"></span></div>
+        </div>
+
+        <ul class="feed">
+          @for (a of accesos(); track a.id) {
+            <li class="feed-item">
+              <span class="feed-icono" [class.moto]="a.tipo === 'moto'">
+                <i [class]="a.tipo === 'moto' ? 'fas fa-motorcycle' : 'fas fa-car'" aria-hidden="true"></i>
+              </span>
+              <span class="placa">{{ a.placa }}</span>
+              <span class="hora">{{ a.hora }}</span>
+              <span class="mov" [class.salida]="a.movimiento === 'Salida'">{{ a.movimiento }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="flotante flotante-1" aria-hidden="true"><i class="fas fa-check"></i> Barrera abierta</div>
+    </div>
+  </article>
+
+  <!-- REPORTES -->
+  <article id="reportes-inteligentes" class="fila invertida">
+    <div class="fila-visual reveal reveal-izq">
+      <div class="ilustracion">
+        <span class="anillo" aria-hidden="true"></span>
+        <img src="assets/img/landing/robot.webp" alt="Mascota de ParkeoX mostrando un vehículo verificado"
+             width="840" height="510" loading="lazy">
+      </div>
+    </div>
+
+    <div class="fila-texto reveal reveal-der">
+      <span class="tag"><i class="fas fa-brain" aria-hidden="true"></i> Reportes inteligentes</span>
+      <h2>
+        Datos claros para
+        <span class="degradado subrayado">decidir mejor</span>
+        <span class="destellos" aria-hidden="true"><i></i><i></i><i></i></span>
+      </h2>
+      <p>
+        Convierte la operación diaria de tu parqueadero en información útil, visualiza el comportamiento del
+        negocio y detecta oportunidades de mejora con reportes pensados para tomar decisiones rápidas.
       </p>
-      <ul class="info-list">
-        <li>Estadísticas de ocupación por hora, día y mes</li>
-        <li>Reportes de ingresos y facturación exportables</li>
-        <li>Comparativos de rendimiento entre sedes</li>
-        <li>Paneles visuales fáciles de interpretar</li>
+      <ul class="checks">
+        <li style="--i: 0">Estadísticas de ocupación por hora, día y mes</li>
+        <li style="--i: 1">Reportes de ingresos y facturación exportables</li>
+        <li style="--i: 2">Comparativos de rendimiento entre sedes</li>
+        <li style="--i: 3">Paneles visuales fáciles de interpretar</li>
       </ul>
     </div>
-    <img class="info-row-img" src="assets/img/barras.png" alt="Reportes e indicadores inteligentes">
-  </div>
+  </article>
 
-  <div id="seguridad-avanzada" class="info-row reveal">
-    <div class="info-row-text">
-      <span class="tag-dark">SEGURIDAD AVANZADA</span>
-      <h2>Protección en cada nivel del sistema</h2>
-      <p class="gris">
-        La seguridad de tu operación no se negocia. Cada acción queda registrada y cada usuario accede
+  <!-- SEGURIDAD -->
+  <article id="seguridad-avanzada" class="fila">
+    <div class="fila-texto reveal reveal-izq">
+      <span class="tag"><i class="fas fa-shield-halved" aria-hidden="true"></i> Seguridad avanzada</span>
+      <h2>Protección en cada <span class="degradado subrayado">nivel del sistema</span></h2>
+      <p>
+        La seguridad de tu operación no es negociable. Cada acción queda registrada y cada usuario accede
         únicamente a lo que le corresponde, con monitoreo constante sobre toda la plataforma.
       </p>
-      <ul class="info-list">
-        <li>Roles y permisos configurables por usuario</li>
-        <li>Monitoreo de actividad en tiempo real</li>
-        <li>Trazabilidad completa de cada operación</li>
-        <li>Protección de datos siguiendo buenas prácticas</li>
+      <ul class="checks">
+        <li style="--i: 0">Roles y permisos configurables por usuario</li>
+        <li style="--i: 1">Monitoreo de actividad en tiempo real</li>
+        <li style="--i: 2">Trazabilidad completa de cada operación</li>
+        <li style="--i: 3">Protección de datos siguiendo buenas prácticas</li>
       </ul>
     </div>
-    <img class="info-row-img" src="assets/img/verdadero.png" alt="Seguridad avanzada del sistema">
-  </div>
 
+    <div class="fila-visual reveal reveal-der">
+      <div class="ilustracion">
+        <span class="anillo" aria-hidden="true"></span>
+        <img src="assets/img/landing/escudo.webp" alt="Escudo de seguridad protegiendo un vehículo en el parqueadero"
+             width="822" height="395" loading="lazy">
+        <span class="radar" aria-hidden="true"></span>
+      </div>
+    </div>
+  </article>
 </section>
 
-<!-- LOGOS -->
-<section class="brands reveal">
+<!-- =====================================================
+     MARCAS
+====================================================== -->
+<section class="marcas reveal">
   <p>Vehículos de todo tipo</p>
-
   <div class="slider">
     <div class="slide-track">
-
-      <!-- BLOQUE ORIGINAL -->
       <div class="slide"><img src="https://label-magazine.com/images/article/2021/03-marzec-march/Renault_logo.png" alt="Renault"></div>
       <div class="slide"><img src="https://i.pinimg.com/originals/aa/b6/75/aab675730c0bc457859f6e01b3d5ac6d.png" alt="Marca de vehículo"></div>
       <div class="slide"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/BMW.svg/1280px-BMW.svg.png" alt="BMW"></div>
       <div class="slide"><img src="https://i.pinimg.com/originals/14/eb/e3/14ebe3da0146023a6038c176e6a7a9c6.png" alt="Marca de vehículo"></div>
       <div class="slide"><img src="https://logos-world.net/wp-content/uploads/2021/03/Chevrolet-Logo.png" alt="Chevrolet"></div>
 
-      <!-- DUPLICADO para loop continuo -->
-      <div class="slide"><img src="https://label-magazine.com/images/article/2021/03-marzec-march/Renault_logo.png" alt="" aria-hidden="true"></div>
-      <div class="slide"><img src="https://i.pinimg.com/originals/aa/b6/75/aab675730c0bc457859f6e01b3d5ac6d.png" alt="" aria-hidden="true"></div>
-      <div class="slide"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/BMW.svg/1280px-BMW.svg.png" alt="" aria-hidden="true"></div>
-      <div class="slide"><img src="https://i.pinimg.com/originals/14/eb/e3/14ebe3da0146023a6038c176e6a7a9c6.png" alt="" aria-hidden="true"></div>
-      <div class="slide"><img src="https://logos-world.net/wp-content/uploads/2021/03/Chevrolet-Logo.png" alt="" aria-hidden="true"></div>
-
+      <!-- duplicado para el bucle continuo -->
+      <div class="slide" aria-hidden="true"><img src="https://label-magazine.com/images/article/2021/03-marzec-march/Renault_logo.png" alt=""></div>
+      <div class="slide" aria-hidden="true"><img src="https://i.pinimg.com/originals/aa/b6/75/aab675730c0bc457859f6e01b3d5ac6d.png" alt=""></div>
+      <div class="slide" aria-hidden="true"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/BMW.svg/1280px-BMW.svg.png" alt=""></div>
+      <div class="slide" aria-hidden="true"><img src="https://i.pinimg.com/originals/14/eb/e3/14ebe3da0146023a6038c176e6a7a9c6.png" alt=""></div>
+      <div class="slide" aria-hidden="true"><img src="https://logos-world.net/wp-content/uploads/2021/03/Chevrolet-Logo.png" alt=""></div>
     </div>
   </div>
 </section>
 
-<!-- ABOUT -->
+<!-- =====================================================
+     TODO LO QUE NECESITAS
+====================================================== -->
 <section class="about">
+  <div class="about-grid">
+    <div class="about-img reveal reveal-izq">
+      <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&q=75" alt="Equipo gestionando su parqueadero desde el computador" loading="lazy">
+      <div class="about-sello" aria-hidden="true">
+        <i class="fas fa-clock"></i>
+        <div><b>24/7</b><small>Disponible siempre</small></div>
+      </div>
+    </div>
 
-  <div class="about-container">
-
-    <div class="about-text reveal">
-      <h2>Todo lo que necesitas para gestionar tu parqueadero</h2>
-
-      <p>
-        ParkeOX te permite tener el control total desde cualquier lugar.
-      </p>
-
-      <ul>
-        <li>✔ Control en tiempo real</li>
-        <li>✔ Acceso desde cualquier dispositivo</li>
-        <li>✔ Notificaciones inteligentes</li>
+    <div class="about-texto reveal reveal-der">
+      <span class="tag tag-oscuro"><i class="fas fa-star" aria-hidden="true"></i> Por qué ParkeoX</span>
+      <h2>Todo lo que necesitas para <span class="degradado-claro">gestionar tu parqueadero</span></h2>
+      <p>ParkeoX te permite tener el control total desde cualquier lugar.</p>
+      <ul class="checks checks-claros">
+        <li style="--i: 0">Control en tiempo real</li>
+        <li style="--i: 1">Acceso desde cualquier dispositivo</li>
+        <li style="--i: 2">Notificaciones inteligentes</li>
       </ul>
-
-      <button class="btn-primary" routerLink="/login">Visitar sistema</button>
+      <a routerLink="/login" class="btn btn-primario">
+        Visitar sistema <i class="fas fa-arrow-right flecha" aria-hidden="true"></i>
+      </a>
     </div>
-
-    <div class="about-img reveal reveal-right">
-      <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c" alt="Parqueadero moderno"/>
-    </div>
-
   </div>
 
-  <!-- FEATURES -->
   <div class="features">
-
     <div class="feature reveal" style="--delay: 0s">
-      <h4>Oficina Remota</h4>
+      <span class="feature-icono"><i class="fas fa-laptop-house" aria-hidden="true"></i></span>
+      <h4>Oficina remota</h4>
       <p>Gestiona tu parqueadero desde cualquier lugar.</p>
     </div>
-
-    <div class="feature active reveal" style="--delay: 0.1s">
-      <h4>Estación Virtual</h4>
+    <div class="feature reveal" style="--delay: .12s">
+      <span class="feature-icono"><i class="fas fa-desktop" aria-hidden="true"></i></span>
+      <h4>Estación virtual</h4>
       <p>Accede al sistema de forma segura.</p>
     </div>
-
-    <div class="feature reveal" style="--delay: 0.2s">
+    <div class="feature reveal" style="--delay: .24s">
+      <span class="feature-icono"><i class="fas fa-server" aria-hidden="true"></i></span>
       <h4>Servidor en la nube</h4>
       <p>Disponibilidad 24/7 garantizada.</p>
     </div>
-
   </div>
-
 </section>
 
-<!-- STATS -->
-<section class="stats">
+<!-- =====================================================
+     ESTADÍSTICAS
+====================================================== -->
+<section class="stats reveal" data-contador>
+  @for (e of estadisticas; track e.label; let i = $index) {
+    <div class="stat" [style.--delay]="i * .1 + 's'">
+      <span class="stat-icono"><i [class]="e.icon" aria-hidden="true"></i></span>
+      <h3>{{ e.prefijo }}{{ formatear(conteos()[i]) }}{{ e.sufijo }}</h3>
+      <p>{{ e.label }}</p>
+    </div>
+  }
+</section>
 
-  <div class="stat reveal" style="--delay: 0s">
-    <h3>+5,000</h3>
-    <p>Vehículos diarios</p>
+<!-- =====================================================
+     LLAMADO FINAL
+====================================================== -->
+<section class="cta">
+  <div class="cta-caja reveal reveal-zoom">
+    <div class="cta-brillo" aria-hidden="true"></div>
+    <h2>¿Listo para optimizar tu parqueadero?</h2>
+    <p>Empieza hoy y lleva el control de tu operación a otro nivel.</p>
+    <div class="acciones">
+      <a routerLink="/login" class="btn btn-blanco">
+        <i class="fas fa-rocket" aria-hidden="true"></i> Comenzar ahora
+      </a>
+      <a routerLink="/contact" class="btn btn-contorno">
+        <i class="far fa-envelope" aria-hidden="true"></i> Hablar con nosotros
+      </a>
+    </div>
   </div>
-
-  <div class="stat reveal" style="--delay: 0.1s">
-    <h3>98%</h3>
-    <p>Disponibilidad</p>
-  </div>
-
-  <div class="stat reveal" style="--delay: 0.2s">
-    <h3>+1,200</h3>
-    <p>Clientes</p>
-  </div>
-
-  <div class="stat reveal" style="--delay: 0.3s">
-    <h3>100%</h3>
-    <p>Seguridad</p>
-  </div>
-
 </section>
 
 </div>

@@ -1,4 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { PermisosService } from '../../../core/services/permisos.service';
+import { Permisos } from '../../../core/constants/permisos';
+import { SiPermisoDirective } from '../../../shared/directives/si-permiso.directive';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AlertService } from '../../../core/services/alert.service';
@@ -13,13 +17,18 @@ type Vista = 'ventas' | 'arqueo';
 @Component({
   selector: 'app-accounts',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiPermisoDirective],
   templateUrl: './accounts.component.html',
   styleUrls: ['../shared/admin-page.css']
 })
 export class AccountsComponent implements OnInit {
 
   vista: Vista = 'ventas';
+  readonly P = Permisos;
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly permisos = inject(PermisosService);
   cargando = true;
   todas: Venta[] = [];
   empresa = '';
@@ -45,7 +54,17 @@ export class AccountsComponent implements OnInit {
     private alertas: AlertService
   ) {}
 
+  /** Cambia de pestaña reflejándolo en la URL (así el submenú del sidebar queda marcado). */
+  cambiarVista(vista: Vista): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: { vista }, replaceUrl: true });
+  }
+
   ngOnInit(): void {
+    // la pestaña viene de ?vista= (submenú del sidebar); el arqueo exige su permiso
+    this.route.queryParamMap.subscribe(q => {
+      this.vista = q.get('vista') === 'arqueo' && this.permisos.tiene(Permisos.CUENTAS_ARQUEO) ? 'arqueo' : 'ventas';
+    });
+
     this.desde = this.hasta = this.fechaArqueo = this.ventas.hoyISO();
     this.historial = this.ventas.listarArqueos();
 

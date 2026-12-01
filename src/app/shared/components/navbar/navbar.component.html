@@ -1,10 +1,34 @@
+<header class="nav-wrap" [class.solida]="solida || conScroll || menuAbierto">
+  <nav class="navbar" aria-label="Navegación principal">
 
-  <nav class="navbar">
-    <h1>ParkeoX</h1>
-    <ul>
-      <li><a routerLink="" class="nav-link">Inicio</a></li>
-      <li><a routerLink="services" class="nav-link">Servicios</a></li>
-      <li><a routerLink="contact" class="nav-link">Contacto</a></li>
-      <li><button class="btn-login" routerLink="/login">Ingresar</button></li>
+    <a routerLink="/" class="brand" (click)="cerrarMenu()" aria-label="ParkeoX, ir al inicio">
+      <span class="brand-icon">P</span>
+      <span class="brand-text">Parkeo<b>X</b></span>
+    </a>
+
+    <ul class="links" [class.abierto]="menuAbierto">
+      @for (e of enlaces; track e.ruta; let i = $index) {
+        <li [style.--i]="i">
+          <a [routerLink]="e.ruta" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: e.exacta }"
+             class="nav-link" (click)="cerrarMenu()">
+            <i [class]="e.icon" aria-hidden="true"></i> {{ e.label }}
+          </a>
+        </li>
+      }
+      <li class="solo-movil" [style.--i]="3">
+        <a routerLink="/login" class="btn-login" (click)="cerrarMenu()">
+          <i class="fas fa-user" aria-hidden="true"></i> Ingresar <i class="fas fa-arrow-right flecha" aria-hidden="true"></i>
+        </a>
+      </li>
     </ul>
+
+    <a routerLink="/login" class="btn-login solo-escritorio">
+      <i class="fas fa-user" aria-hidden="true"></i> Ingresar <i class="fas fa-arrow-right flecha" aria-hidden="true"></i>
+    </a>
+
+    <button type="button" class="burger" (click)="menuAbierto = !menuAbierto"
+            [attr.aria-expanded]="menuAbierto" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
+</header>

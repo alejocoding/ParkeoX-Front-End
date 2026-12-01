@@ -1,83 +1,49 @@
+<div class="pasos" aria-label="Paso 2 de 3">
+  <div class="paso hecho"><span class="paso-circulo"><i class="fas fa-check" aria-hidden="true"></i></span> Correo</div>
+  <div class="paso-linea llena"></div>
+  <div class="paso activo"><span class="paso-circulo">2</span> Código</div>
+  <div class="paso-linea"></div>
+  <div class="paso"><span class="paso-circulo">3</span> Nueva clave</div>
+</div>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<section class="auth">
+<span class="chip"><i class="fas fa-envelope-open-text" aria-hidden="true"></i> Revisa tu correo</span>
+<h1 class="titulo">Verifica tu código</h1>
+<p class="sub">Escribe el código de {{ LARGO }} dígitos que enviamos a <b>{{ email }}</b></p>
 
-  <div class="auth-container">
+<form (ngSubmit)="verificarCodigo()" novalidate>
 
-    <!-- IZQUIERDA -->
-    <div class="auth-left">
-      <a href="/">
-        <h1 class="logo">Parke<span>OX</span></h1>
-      </a>
-
-      <p class="tag">RECUPERA TU ACCESO</p>
-
-      <h2>
-        Revisa tu correo,
-        <span>casi lo logras.</span>
-      </h2>
-
-      <p class="desc">
-        Ingresa el código de verificación que enviamos a tu correo electrónico.
-      </p>
-
-      <div class="icons">
-        <img src="assets/img/carro.png" width="50px" alt="">
-        <img src="assets/img/barras.png" width="50px" alt="">
-        <img src="assets/img/verdadero.png" width="50px" alt="">
-      </div>
-
-      <img src="assets/img/hombrePC.png" class="hero-img">
-    </div>
-
-    <!-- DERECHA -->
-    <div class="auth-right">
-
-      <div class="step-indicator">
-        <div class="step done">
-          <span class="step-circle"><i class="fas fa-check"></i></span>
-          <span class="step-label">Correo</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step active">
-          <span class="step-circle">2</span>
-          <span class="step-label">Código</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step">
-          <span class="step-circle">3</span>
-          <span class="step-label">Nueva clave</span>
-        </div>
-      </div>
-
-      <h2>Verifica tu código</h2>
-      <p class="sub">Ingresa el código de 6 dígitos que enviamos a tu correo</p>
-
-      <form (ngSubmit)="verificarCodigo()" novalidate>
-
-        <div class="input-group">
-          <i class="fas fa-key"></i>
-          <input type="text" placeholder="Código de verificación" [(ngModel)]="code" name="code" maxlength="6">
-        </div>
-
-        <p class="resend">
-          ¿No recibiste el código?
-          <a routerLink="/forgot-password">Reenviar</a>
-        </p>
-
-        <p class="form-error" *ngIf="mensajeError" role="alert"><i class="fas fa-circle-exclamation"></i> {{ mensajeError }}</p>
-
-        <button type="submit" class="btn-primary" [disabled]="cargando">
-          {{ cargando ? 'Procesando...' : 'Verificar código' }}
-        </button>
-
-        <p class="switch">
-          <a routerLink="/login"><i class="fas fa-arrow-left"></i> Volver a iniciar sesión</a>
-        </p>
-
-      </form>
-    </div>
-
+  <div class="otp" role="group" aria-label="Código de verificación" (paste)="alPegar($event)">
+    @for (d of digitos; track $index; let i = $index) {
+      <input #casilla type="text" inputmode="numeric" maxlength="1" [style.--i]="i"
+             [value]="d" [class.lleno]="d" [disabled]="cargando"
+             [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'"
+             [attr.aria-label]="'Dígito ' + (i + 1)"
+             (input)="alEscribir(i, $event)" (keydown)="alTeclear(i, $event)">
+    }
   </div>
 
-</section>
+  <p class="reenviar">
+    ¿No recibiste el código?
+    <a routerLink="/forgot-password" class="enlace">Reenviar</a>
+  </p>
+
+  <p class="error" *ngIf="mensajeError" role="alert">
+    <i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ mensajeError }}
+  </p>
+
+  <div class="accion">
+    <button type="submit" class="btn-principal" [disabled]="cargando">
+      @if (cargando) {
+        <span class="girando" aria-hidden="true"></span> Verificando...
+      } @else {
+        <i class="fas fa-shield-halved icono-btn" aria-hidden="true"></i> Verificar código
+      }
+    </button>
+    <span class="destellos" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+
+  <p class="cambio volver">
+    <a routerLink="/login" class="enlace"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver a iniciar sesión</a>
+  </p>
+
+</form>

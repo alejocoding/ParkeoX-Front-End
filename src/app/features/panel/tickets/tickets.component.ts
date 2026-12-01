@@ -1,5 +1,5 @@
 import { estaCerrado } from '../../../core/utils/tickets';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TicketService } from '../../../services/ticket.service';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +12,9 @@ import { AlertService } from '../../../core/services/alert.service';
 
 type Tab = 'hoy' | 'detallado';
 
+import { PermisosService } from '../../../core/services/permisos.service';
+import { Permisos } from '../../../core/constants/permisos';
+
 @Component({
   selector: 'app-tickets',
   standalone: true,
@@ -20,6 +23,11 @@ type Tab = 'hoy' | 'detallado';
   styleUrls: ['./tickets.component.css']
 })
 export class TicketsComponent implements OnInit {
+
+  readonly P = Permisos;
+  private readonly permisos = inject(PermisosService);
+  /** Registrar ingresos exige tickets.crear (el backend también lo valida). */
+  get puedeCrear(): boolean { return this.permisos.tiene(Permisos.TICKETS_CREAR); }
 
   tickets: any[] = [];
   tariffs: any[] = [];
@@ -88,6 +96,7 @@ export class TicketsComponent implements OnInit {
   }
 
   quickCreateFromSearch(): void {
+    if (!this.puedeCrear) return;
     if (this.creando) return;
 
     const plate = this.searchPlate;

@@ -1,0 +1,79 @@
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Roles y permisos</h1>
+      <p>Crea roles y define qué puede hacer cada uno. Aplica a todas las empresas.</p>
+    </div>
+    <div class="head-actions" *ngIf="!cargando && !errorCarga">
+      <button type="button" class="btn ghost" (click)="nuevoRol()" [disabled]="guardando">
+        <i class="fas fa-plus"></i> Nuevo rol
+      </button>
+      <button type="button" class="btn ghost" (click)="descartar()" [disabled]="!rolesModificados.length || guardando">
+        <i class="fas fa-rotate-left"></i> Descartar
+      </button>
+      <button type="button" class="btn" (click)="guardar()" [disabled]="!rolesModificados.length || guardando">
+        <i class="fas" [ngClass]="guardando ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+        {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="cargando" class="panel empty">Cargando permisos...</div>
+
+  <div *ngIf="errorCarga" class="panel alert-box" role="alert">
+    <i class="fas fa-triangle-exclamation"></i>
+    <div><b>No se pudieron cargar los permisos</b><p>{{ errorCarga }}</p></div>
+    <button type="button" class="btn sm" (click)="cargar()">Reintentar</button>
+  </div>
+
+  <div class="panel" *ngIf="!cargando && !errorCarga">
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Permiso</th>
+            <th *ngFor="let r of roles" class="col-rol" [class.dirty]="modificado(r)">
+              <span class="rol-name">
+                {{ r.rol }}
+                <i class="fas fa-lock" *ngIf="!r.editable" title="El SuperAdmin siempre tiene todos los permisos"></i>
+              </span>
+              <span class="rol-actions" *ngIf="!esSistema(r)">
+                <button type="button" title="Renombrar" [attr.aria-label]="'Renombrar ' + r.rol" (click)="renombrar(r)"><i class="fas fa-pen"></i></button>
+                <button type="button" title="Eliminar" class="danger" [attr.aria-label]="'Eliminar ' + r.rol" (click)="eliminarRol(r)"><i class="fas fa-trash"></i></button>
+              </span>
+              <small>{{ cantidad(r) }} / {{ totalPermisos }}</small>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let m of modulos">
+            <tr class="module-row">
+              <td><b>{{ m.nombre }}</b></td>
+              <td *ngFor="let r of roles" class="col-rol">
+                <input type="checkbox" [checked]="estadoModulo(r, m) === 'todos'" [indeterminate]="estadoModulo(r, m) === 'algunos'"
+                       [disabled]="!r.editable" (change)="alternarModulo(r, m)"
+                       [attr.aria-label]="'Todo ' + m.nombre + ' para ' + r.rol">
+              </td>
+            </tr>
+            <tr *ngFor="let p of m.permisos">
+              <td class="perm">
+                {{ p.description }}
+                <code>{{ p.code }}</code>
+              </td>
+              <td *ngFor="let r of roles" class="col-rol">
+                <input type="checkbox" [checked]="marcado(r, p.code)" [disabled]="!r.editable"
+                       (change)="alternar(r, p.code)" [attr.aria-label]="p.description + ' para ' + r.rol">
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted note">
+      <i class="fas fa-circle-info"></i>
+      Los cambios se validan de inmediato en el servidor. Los usuarios conectados actualizan su menú al recargar la página.
+    </p>
+  </div>
+
+</div>

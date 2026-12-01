@@ -9,14 +9,19 @@ import { PersonalModalComponent } from './personal-modal/personal-modal.componen
 import { PersonalDetailComponent } from './personal-detail/personal-detail.component';
 import { AlertService } from '../../../core/services/alert.service';
 
+import { Permisos } from '../../../core/constants/permisos';
+import { SiPermisoDirective } from '../../../shared/directives/si-permiso.directive';
+
 @Component({
   selector: 'app-personal',
   standalone: true,
-  imports: [CommonModule, FormsModule, PersonalModalComponent, PersonalDetailComponent],
+  imports: [CommonModule, FormsModule, PersonalModalComponent, PersonalDetailComponent, SiPermisoDirective],
   templateUrl: './personal.component.html',
   styleUrl: './personal.component.css'
 })
 export class PersonalComponent implements OnInit {
+
+  readonly P = Permisos;
 
   usuarios: any[] = [];
   statusList: any[] = [];

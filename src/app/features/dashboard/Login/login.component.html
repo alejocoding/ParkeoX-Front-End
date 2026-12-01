@@ -1,81 +1,51 @@
+<span class="chip"><i class="fas fa-lock" aria-hidden="true"></i> Acceso Seguro</span>
+<h1 class="titulo">Iniciar sesión</h1>
+<p class="sub">Ingresa tus credenciales para continuar</p>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<section class="auth">
+<form (ngSubmit)="login()" novalidate>
 
-  <div class="auth-container">
+  <label class="campo" style="--i: 0">
+    <i class="fas fa-envelope icono" aria-hidden="true"></i>
+    <input type="email" placeholder="Correo electrónico" aria-label="Correo electrónico"
+           [(ngModel)]="email" name="email" autocomplete="username" [disabled]="cargando">
+  </label>
 
-    <!-- IZQUIERDA -->
-    <div class="auth-left">
-      <a href="">
-        <h1 class="logo">Parke<span>OX</span></h1>
-      </a>
+  <label class="campo con-ojo" style="--i: 1">
+    <i class="fas fa-lock icono" aria-hidden="true"></i>
+    <input [type]="passwordFieldType" placeholder="Contraseña" aria-label="Contraseña"
+           [(ngModel)]="password" name="password" autocomplete="current-password" [disabled]="cargando">
+    <button type="button" class="ojo" (click)="showPassword()"
+            [attr.aria-label]="passwordFieldType === 'password' ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+      <i class="fas" [class.fa-eye-slash]="passwordFieldType === 'password'" [class.fa-eye]="passwordFieldType !== 'password'" aria-hidden="true"></i>
+    </button>
+  </label>
 
-      <p class="tag">BIENVENIDO</p>
-
-      <h2>
-        Gestiona tu parqueadero con
-        <span>tecnología inteligente.</span>
-      </h2>
-
-      <p class="desc">
-        Optimiza ingresos, salidas y disponibilidad en tiempo real.
-      </p>
-
-      <div class="icons">
-        <img src="assets/img/carro.png" width="50px" alt="">
-        <img src="assets/img/barras.png" width="50px" alt="">
-        <img src="assets/img/verdadero.png" width="50px" alt="">
-      </div>
-
-      <img src="assets/img/hombrePC.png" class="hero-img">
-    </div>
-
-    <!-- DERECHA -->
-    <div class="auth-right">
-
-      <h2>Iniciar sesión</h2>
-      <p class="sub">Ingresa tus credenciales</p>
-
-      <form (ngSubmit)="login()" novalidate>
-
-        <div class="input-group">
-          <i class="fas fa-envelope"></i>
-          <input type="email" placeholder="Correo electrónico" [(ngModel)]="email" name="email" autocomplete="username" [disabled]="cargando">
-        </div>
-
-        <div class="input-group">
-          <i class="fas fa-lock"></i>
-          <input type="{{passwordFieldType}}" placeholder="Contraseña" [(ngModel)]="password" name="password" autocomplete="current-password" [disabled]="cargando">
-          <div class="fix">
-            <i class="{{passwordFieldType === 'password' ? 'fas fa-eye-slash' : 'fas fa-eye'}}" fix (click)="showPassword()"></i>
-          </div>
-        </div>
-
-
-
-        <div class="options">
-          <label>
-            <input type="checkbox"> Recordarme
-          </label>
-          <a routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
-
-        </div>
-
-        <p class="form-error" *ngIf="mensajeError" role="alert"><i class="fas fa-circle-exclamation"></i> {{ mensajeError }}</p>
-
-        <button type="submit" class="btn-primary" [disabled]="cargando">
-          {{ cargando ? 'Ingresando...' : 'Ingresar' }}
-        </button>
-
-
-        <p class="switch">
-          ¿No tienes cuenta?
-          <a routerLink="/register">Regístrate</a>
-        </p>
-
-      </form>
-    </div>
-
+  <div class="opciones">
+    <label class="check">
+      <input type="checkbox" name="recordarme">
+      <span class="caja" aria-hidden="true"></span> Recordarme
+    </label>
+    <a routerLink="/forgot-password" class="enlace">¿Olvidaste tu contraseña?</a>
   </div>
 
-</section>
+  <p class="error" *ngIf="mensajeError" role="alert">
+    <i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ mensajeError }}
+  </p>
+
+  <div class="accion">
+    <button type="submit" class="btn-principal" [disabled]="cargando">
+      @if (cargando) {
+        <span class="girando" aria-hidden="true"></span> Ingresando...
+      } @else {
+        <i class="fas fa-right-to-bracket icono-btn" aria-hidden="true"></i> Ingresar
+      }
+    </button>
+    <span class="destellos" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+
+  <p class="cambio">
+    ¿No tienes una cuenta?
+    <a routerLink="/register" class="enlace">Regístrate <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+  </p>
+
+</form>

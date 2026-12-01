@@ -10,7 +10,7 @@
   </div>
 
   <div class="report-types">
-    <button *ngFor="let r of reportes" class="report-card" [class.active]="tipo === r.id" (click)="tipo = r.id">
+    <button *ngFor="let r of reportes" class="report-card" [class.active]="tipo === r.id" (click)="cambiarTipo(r.id)">
       <i class="fas" [ngClass]="r.icono"></i>
       <b>{{ r.titulo }}</b>
       <small>{{ r.descripcion }}</small>
@@ -20,7 +20,7 @@
   <div class="toolbar">
     <label class="field">Desde <input type="date" [(ngModel)]="desde" [max]="hasta"></label>
     <label class="field">Hasta <input type="date" [(ngModel)]="hasta" [min]="desde"></label>
-    <button class="btn" (click)="descargar()" [disabled]="cargando || generando"><i class="fas" [ngClass]="generando ? 'fa-spinner fa-spin' : 'fa-file-pdf'"></i> {{ generando ? 'Generando...' : 'Descargar PDF' }}</button>
+    <button class="btn" *siPermiso="P.REPORTES_EXPORTAR" (click)="descargar()" [disabled]="cargando || generando"><i class="fas" [ngClass]="generando ? 'fa-spinner fa-spin' : 'fa-file-pdf'"></i> {{ generando ? 'Generando...' : 'Descargar PDF' }}</button>
   </div>
 
   <div *ngIf="cargando" class="panel empty">Cargando información...</div>

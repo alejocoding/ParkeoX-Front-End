@@ -1,0 +1,4 @@
+:host { display: block; }
+
+/* Espacio que ocupa la navbar fija en las páginas sin hero oscuro */
+main.con-espacio { padding-top: 84px; }

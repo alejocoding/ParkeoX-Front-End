@@ -11,8 +11,8 @@
   </div>
 
   <div class="tabs">
-    <button class="tab" [class.active]="vista === 'ventas'" (click)="vista = 'ventas'"><i class="fas fa-receipt"></i> Ventas</button>
-    <button class="tab" [class.active]="vista === 'arqueo'" (click)="vista = 'arqueo'"><i class="fas fa-calculator"></i> Arqueo de caja</button>
+    <button class="tab" [class.active]="vista === 'ventas'" (click)="cambiarVista('ventas')"><i class="fas fa-receipt"></i> Ventas</button>
+    <button class="tab" *siPermiso="P.CUENTAS_ARQUEO" [class.active]="vista === 'arqueo'" (click)="cambiarVista('arqueo')"><i class="fas fa-calculator"></i> Arqueo de caja</button>
   </div>
 
   <div *ngIf="cargando" class="panel empty">Cargando información...</div>

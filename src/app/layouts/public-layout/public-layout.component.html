@@ -1,5 +1,7 @@
-<app-navbar ></app-navbar>
+<app-navbar [solida]="!heroOscuro()"></app-navbar>
 
-<router-outlet></router-outlet>
+<main [class.con-espacio]="!heroOscuro()">
+  <router-outlet></router-outlet>
+</main>
 
-<app-footer ></app-footer>
+<app-footer></app-footer>

@@ -65,8 +65,8 @@
 .header-icon {
   width: 68px;
   height: 68px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-600));
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -93,7 +93,7 @@
   width: 48px;
   height: 48px;
   border: none;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--surface-2);
   display: flex;
   justify-content: center;
@@ -161,7 +161,7 @@
   width: 100%;
   padding: 16px 18px;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background: var(--surface-2);
   font-size: 15px;
   outline: none;
@@ -192,8 +192,8 @@
   margin-top: 28px;
   border: none;
   padding: 18px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-600));
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
   color: white;
   display: flex;
   justify-content: center;
@@ -261,7 +261,7 @@
 .staff-avatar {
   width: 54px;
   height: 54px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, .15);
   display: flex;
   justify-content: center;
@@ -387,7 +387,7 @@
 
   .modal {
     padding: 24px;
-    border-radius: 24px;
+    border-radius: var(--radius-lg);
   }
 
   .modal-header {

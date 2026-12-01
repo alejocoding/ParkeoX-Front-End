@@ -8,7 +8,7 @@ import { ThemeSettingsComponent } from '../../../shared/components/theme-setting
   standalone: true,
   imports: [CommonModule, ThemeSettingsComponent],
   templateUrl: './sa-configuracion.component.html',
-  styleUrls: ['../../admin/shared/admin-page.css']
+  styleUrls: ['../shared/admin-page.css']
 })
 export class SaConfiguracionComponent {
 

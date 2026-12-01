@@ -12,7 +12,7 @@ import * as V from '../../../../core/utils/validators';
   imports: [CommonModule, FormsModule, RouterModule],
   selector: 'app-forgot-password',
   templateUrl: './forgot-password.component.html',
-  styleUrl: './forgot-password.component.css'
+  styleUrl: '../../../../shared/styles/auth-form.css'
 })
 export class ForgotPasswordComponent {
   email: string = '';

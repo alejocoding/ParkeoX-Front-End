@@ -12,13 +12,35 @@ import * as V from '../../../../core/utils/validators';
   imports: [CommonModule, FormsModule, RouterModule],
   selector: 'app-reset-password',
   templateUrl: './reset-password.component.html',
-  styleUrl: './reset-password.component.css'
+  styleUrl: '../../../../shared/styles/auth-form.css'
 })
 export class ResetPasswordComponent implements OnInit {
   newPassword: string = '';
   confirmPassword: string = '';
   cargando: boolean = false;
   mensajeError: string = '';
+  verClave = false;
+  verConfirmar = false;
+
+  /** 0 (vacía) a 4 (fuerte): longitud, mayúsculas+minúsculas, números y símbolos. */
+  get nivelClave(): number {
+    const c = this.newPassword ?? '';
+    if (!c) return 0;
+    let puntos = 0;
+    if (c.length >= 8) puntos++;
+    if (/[a-z]/.test(c) && /[A-Z]/.test(c)) puntos++;
+    if (/\d/.test(c)) puntos++;
+    if (/[^A-Za-z0-9]/.test(c)) puntos++;
+    return Math.max(1, puntos);
+  }
+
+  get textoNivel(): string {
+    return ['', 'Muy débil', 'Débil', 'Buena', 'Fuerte'][this.nivelClave];
+  }
+
+  get coinciden(): boolean {
+    return !!this.confirmPassword && this.confirmPassword === this.newPassword;
+  }
 
   constructor(
     private http: HttpClient,

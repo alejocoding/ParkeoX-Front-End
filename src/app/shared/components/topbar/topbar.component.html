@@ -1,0 +1,53 @@
+<header class="topbar">
+
+  <button class="burger" type="button" aria-label="Abrir menú" (click)="alternarMenu.emit()">
+    <i class="fas" [class.fa-bars]="!menuAbierto" [class.fa-xmark]="menuAbierto"></i>
+  </button>
+
+  <!-- BUSCADOR DE SECCIONES -->
+  <div class="search">
+    <i class="fas fa-magnifying-glass"></i>
+    <input type="search" placeholder="Buscar en el sistema..." aria-label="Buscar en el sistema"
+           [(ngModel)]="busqueda" (focus)="buscando = true" (input)="buscando = true" (keydown)="teclaBusqueda($event)">
+    <ul class="search-results" *ngIf="buscando && busqueda.trim()" role="listbox">
+      <li *ngFor="let r of resultados; let i = index" role="option" [class.active]="i === indice"
+          (mousedown)="$event.preventDefault(); ir(r)" (mouseenter)="indice = i">
+        <i [class]="r.icon"></i> {{ r.label }}
+      </li>
+      <li class="none" *ngIf="!resultados.length">Sin resultados para "{{ busqueda }}"</li>
+    </ul>
+  </div>
+
+  <div class="actions">
+    <a class="icon-btn" *ngIf="config.rutaActividad" [routerLink]="config.rutaActividad" title="Actividad reciente" aria-label="Actividad reciente">
+      <i class="far fa-bell"></i>
+    </a>
+
+    <!-- PERFIL -->
+    <div class="profile">
+      <button type="button" class="profile-btn" (click)="perfilAbierto = !perfilAbierto" [attr.aria-expanded]="perfilAbierto">
+        <span class="avatar">{{ iniciales }}</span>
+        <b>{{ primerNombre }}</b>
+        <i class="fas fa-chevron-down" [class.up]="perfilAbierto"></i>
+      </button>
+
+      <div class="dropdown" *ngIf="perfilAbierto" role="menu">
+        <div class="dropdown-head">
+          <span class="avatar">{{ iniciales }}</span>
+          <div><b>{{ nombre }}</b><small>{{ config.rol }}</small></div>
+        </div>
+        <button type="button" role="menuitem" (click)="tema.alternar()">
+          <i class="fas" [ngClass]="tema.oscuro ? 'fa-sun' : 'fa-moon'"></i>
+          {{ tema.oscuro ? 'Modo claro' : 'Modo oscuro' }}
+        </button>
+        <a role="menuitem" *ngIf="config.rutaConfiguracion" [routerLink]="config.rutaConfiguracion" (click)="perfilAbierto = false">
+          <i class="fas fa-gear"></i> Configuración
+        </a>
+        <button type="button" role="menuitem" class="danger" (click)="logout()">
+          <i class="fas fa-right-from-bracket"></i> Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </div>
+
+</header>

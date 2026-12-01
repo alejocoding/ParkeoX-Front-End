@@ -1,1 +1,57 @@
-<router-outlet></router-outlet>
+<div class="auth-page">
+
+  <!-- fondo: parqueadero difuminado + luces + olas -->
+  <div class="fondo" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <svg class="ola ola-arriba" viewBox="0 0 600 200" preserveAspectRatio="none">
+      <path d="M600 0 L600 200 C 520 150 470 60 380 40 C 300 22 240 10 180 0 Z" />
+    </svg>
+    <svg class="ola ola-abajo" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path d="M0 40 C 200 10 380 60 520 120 C 640 160 760 160 1440 160 L0 160 Z" />
+    </svg>
+    <svg class="ola ola-abajo-der" viewBox="0 0 600 160" preserveAspectRatio="none">
+      <path d="M0 160 C 180 160 300 120 420 60 C 500 22 560 10 600 0 L600 160 Z" />
+    </svg>
+  </div>
+
+  <div class="tarjeta">
+
+    <!-- PANEL DE MARCA -->
+    <aside class="marca">
+      <a routerLink="/" class="logo" aria-label="ParkeoX, volver al inicio">
+        <span class="logo-p">P</span>
+        <span class="logo-texto">Parkeo<b>X</b></span>
+      </a>
+
+      @for (t of [texto()]; track t) {
+        <div class="mensaje">
+          <h2>
+            {{ t.titulo }}
+            <span class="degradado subrayado">{{ t.destacado }}</span>
+          </h2>
+          <p>{{ t.descripcion }}</p>
+        </div>
+      }
+
+      <ul class="beneficios">
+        @for (b of beneficios; track b.texto; let i = $index) {
+          <li [style.--i]="i">
+            <span class="beneficio-icono"><i [class]="b.icon" aria-hidden="true"></i></span>
+            {{ b.texto }}
+          </li>
+        }
+      </ul>
+
+      <img class="robot" src="assets/img/landing/robot-auth.webp" width="604" height="301"
+           alt="Mascota de ParkeoX dándote la bienvenida">
+    </aside>
+
+    <!-- FORMULARIO (pantalla enrutada) -->
+    <main class="formulario">
+      <div class="formulario-deco" aria-hidden="true"></div>
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+</div>
